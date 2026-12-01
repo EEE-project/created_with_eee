@@ -14,7 +14,7 @@ PAGES_DIR ?= $(CURDIR)/../created_with_eee-pages-worktree
 
 EEE_PYTHON ?= $(HOME)/.venv/eee/bin/python3
 
-.PHONY: help sync-main propagate-pages fix-split-roots fix-gitlab-unified-scope fix-static-footer fix-split-hub-links export-notebooks add-loader check-loader sync-pages-export gen-hub sync-hub-pages verify-pages-deploy check-hub-links check-vocab check-kavafis-english check-embedded-data check-paradigm-pack check-lesson-layout check-presence-balance check-translator-choice check-lesson-order
+.PHONY: help sync-main propagate-pages fix-split-roots fix-gitlab-unified-scope fix-static-footer fix-split-hub-links export-notebooks add-loader check-loader sync-pages-export gen-hub sync-hub-pages verify-pages-deploy check-hub-links check-vocab check-kavafis-english check-embedded-data check-paradigm-pack check-lesson-layout check-presence-balance check-translator-choice check-lesson-order check-export-guard
 
 help:
 	@echo "Targets:"
@@ -144,7 +144,7 @@ help:
 	@echo "                      1.26 or newer in EEE_PYTHON. Optional SCOPE= limits it to a"
 	@echo "                      notebook or folder; ARGS=\"--langs el --widths 390\" fewer runs."
 	@echo "  check-presence-balance"
-	@echo "                      Every Odyssey lesson passes by_translator=True to"
+	@echo "                      Every lesson passes by_translator=True to"
 	@echo "                      balance_presence_items, so one translator cannot supply"
 	@echo "                      most of an exercise session (see"
 	@echo "                      tools/check-presence-balance.py). Read-only, no network."
@@ -155,6 +155,10 @@ help:
 	@echo "                      never asked about (see tools/check-translator-choice.py)."
 	@echo "                      Read-only, no network. Optional SCOPE= limits it to a"
 	@echo "                      notebook or folder."
+	@echo "  check-export-guard  export-notebooks and sync-pages-export refuse a start-page"
+	@echo "                      notebook, whose folder holds the lessons below it (see"
+	@echo "                      tools/check-export-guard.py). Writes only into scratch"
+	@echo "                      folders, no network, takes seconds."
 	@echo "  check-lesson-order"
 	@echo "                      Every lesson page shows the text widget first, then the"
 	@echo "                      explanations, the exercises, the links to the lecture"
@@ -280,6 +284,9 @@ check-presence-balance:
 
 check-translator-choice:
 	$(EEE_PYTHON) tools/check-translator-choice.py $(SCOPE)
+
+check-export-guard:
+	$(EEE_PYTHON) tools/check-export-guard.py
 
 check-lesson-order:
 	$(EEE_PYTHON) tools/check-lesson-order.py $(SCOPE)

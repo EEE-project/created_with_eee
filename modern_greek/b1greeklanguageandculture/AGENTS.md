@@ -75,7 +75,7 @@ The existing Kapodistrias and Zorba lesson notebooks use the OLD machinery. Each
 1. **A content cell** — `_lang`-branched `mo.vstack([...])`, interspersing `mo.md(...)` prose (title, biography/discussion text, closing vocabulary summary) with `_img(n)` calls for each relevant slide. This is the only cell that's genuinely lesson-specific.
 2. **Noun/verb/adjective drill machinery** — identical across every lesson in both courses (confirmed: two arbitrary lessons diff at ~320 of ~1130-1213 lines, i.e. ~75% shared). Reads `nouns.tsv`/`verbs.tsv`/`adjectives.tsv` from the lesson's own directory, builds a `mo.ui.table` selector, then a skip/clear/submit drill loop per part of speech via `gu.create_noun_test_ui` / `gu.create_verb_test_ui` / `gu.create_adjective_test_ui` and `gu.check_*_test`.
 3. **A trilingual `UI_STRINGS` dict + `t_ui()` helper** — all drill labels, not just content, are translated.
-4. **A fixed-position `language_selector` dropdown** and shared `eee_footer`.
+4. **A `language_selector` dropdown** in the picker row under the top bar (`language_picker`) and shared `eee_footer`.
 
 The link to the Google Slides copy of a presentation (Kapodistrias) is not in the intro sentence of the content cell: the sentence names the presentation as plain text, and a closing cell right before
 `eee_footer` shows the label `lesson_materials_label` and the link (root `AGENTS.md`, "The page order of a lesson"). The per-language files `notebook_<language>.<date>.py` of Kapodistrias are old variants
@@ -87,6 +87,13 @@ without a language selector or a footer; they were not changed.
 - the `slide-N.jpg` files.
 
 Leave the machinery of the existing lessons untouched. `check_lesson.py` of the skill fails a lesson that still calls a retired function; moving the old lessons to the current API is a separate task and needs the maintainer's word.
+
+On 2026-11-27 the maintainer asked for three fixes in the old machinery. Keep them when you edit an old lesson:
+- Every `gu.create_*_test_ui` and `gu.check_*_test` call passes `lang=`. Without it, the field names and notes are Russian in every interface language.
+- A word table is built in a cell that reads no language; a second cell shows the heading and the table. A new language then keeps the ticks. Each drill state cell reads `language_selector`, so the round starts again from the ticked words, with empty fields and no old note.
+- The `kept` cell holds the adjective mode and the tense. A new tense brings back the words that pass or "Skip" took out of the verb round, unless the ticks were changed by hand after that (`kept.take_out`, and `kept.rows_for_new_tense` in the cell after the tense selector; both are methods of `eee_project.KeptChoices`).
+
+On 2026-11-30 the maintainer asked for the language picker row in these lessons too (the fixed box covered text). The picker cell, `language_picker(mo, language_selector, lang_bridge)`, stands directly under the top bar; keep it there (root `AGENTS.md`, "The page order of a lesson").
 
 ## Index notebook + index.tsv
 
@@ -145,10 +152,10 @@ chapter 1's newer architecture instead (user-confirmed decision, 2026-07-25):
   a click, without checking with the user. The comments condense greek-knowledge-eee's `culture/cavafy.md`, section "A mixed poetic language" (English); the Russian and Greek notes
   are drafts for cross-checking. The heading and hint are the `mixed_language_heading` and `mixed_language_hint` rows of eee-project's `ui-{lang}.tsv` (the repo's translation rule), passed by each lesson as
   `heading=gu2.ui_label(...)`, `hint=gu2.ui_label(...)` (the function's own defaults are the generic `language_notes_heading`/`language_notes_hint` rows, for a lesson on another poem);
-  not literals in the notebooks. `POEM_WORDS_RAW` (from `poem_vocab.tsv`, or `poem_vocab_en.tsv` in English and Greek modes) is still only the
+  not literals in the notebooks. `POEM_WORDS_RAW` (from `poem_vocab_ru.tsv`, or `poem_vocab_en.tsv` in English and Greek modes) is still only the
   translation-presence exercise's word pool.
 - **Parallel translations**: a `trans_selector` dropdown (подстрочник + literary
-  translations) reading `greek.md` + `translations.md` via the same shared
+  translations) reading `greek.md` + `translations_ru.md` via the same shared
   `eee.parse_stanza_text`/`eee.parse_stanza_translations` functions Odyssey uses
   (see `ancient_greek/odyssey/AGENTS.md`) — this lesson just passes the default
   `ref_prefix="### "` instead of Odyssey's `"### Odyss. "`, since the stanza-ref
@@ -156,7 +163,7 @@ chapter 1's newer architecture instead (user-confirmed decision, 2026-07-25):
   `_parse_greek`/`_parse_trans` functions (an 8th near-identical copy across Odyssey's
   7 lessons + this one); extracted into `eee_project/notebook_utils.py` and all 8
   call sites migrated, 2026-07-25. **Both the
-  dropdown's option order and `translations.md`'s section order must match the order
+  dropdown's option order and `translations_ru.md`'s section order must match the order
   the translations are listed in the lecture's own `notes.md`** (Шмаков/Бродский →
   Ильинская → Левитов, подстрочник always first since it's this notebook's own
   addition, not from `notes.md`) — don't alphabetize or reorder for any other reason.
@@ -176,9 +183,9 @@ chapter 1's newer architecture instead (user-confirmed decision, 2026-07-25):
   general nouns/verbs/adjectives drills, which shift to Tests 2/3/4), using the *same*
   `gu2.sync_translation_presence_tsv` / `gu2.build_translation_presence_items` /
   `gu2.balance_presence_items` / `gu2.translation_presence_widgets` /
-  `gu2.translation_presence_form` machinery Odyssey uses, fed by `poem_vocab.tsv`
+  `gu2.translation_presence_form` machinery Odyssey uses, fed by `poem_vocab_ru.tsv`
   (Odyssey's `form\tlemma\tpos\tcontext\tmeaning` schema — a *different* vocab file
-  from `nouns.tsv`/`verbs.tsv`/`adjectives.tsv`, holding only the ~9 words that actually
+  from `nouns_ru.tsv`/`verbs_ru.tsv`/`adjectives_ru.tsv`, holding only the ~9 words that actually
   occur inflected in the 3 poem lines) and a hand-judged `translation_presence.tsv`
   (4 literary translators × the words each stanza actually contains; подстрочник
   excluded, matching Odyssey's own convention that подстрочник is definitionally 100%
@@ -199,7 +206,7 @@ chapter 1's newer architecture instead (user-confirmed decision, 2026-07-25):
   «встанут» for «найдёшь»), is `no`; borderline rows stay blank. `plans/superpowers/plans/2026-10-06-kavafis-lesson-4/tools/audit_key.py` holds one regex list per meaning and fails when
   the key disagrees with it (it is part of `final_gate.sh`): add the pattern for a new meaning there, run it after any key edit, and do not judge rows by eye.
   **Session size (2026-10-06, the user: "in all nbs this test must show only 10 balanced questions -- do it by the same way in all nbs"):** every notebook with this test -- the eight Odyssey
-  lessons and the four Kavafis lessons -- has one `SESSION_SIZE = 10` cell and calls `balance_presence_items(..., n=SESSION_SIZE)`: 10 items, half `yes` and half `no` where the key has enough
+  lessons and the four Kavafis lessons -- has one `SESSION_SIZE = 10` cell and calls `balance_presence_items(..., n=SESSION_SIZE, by_translator=True)` (the session is split evenly between the translators): 10 items, half `yes` and half `no` where the key has enough
   `no` rows (English lesson 2 has 3, so a session of 6). There is no question-count dropdown: the 10 / 20 / All one that lessons 3-4 had since August (its «All» asked the whole pool, up to 95)
   was removed, and the `presence_count_label` UI string is unused. `plans/superpowers/plans/2026-10-06-kavafis-lesson-4/tools/check_presence_count.py <lesson>` reads the counter in a browser.
 - **Numbered test headings don't reuse ellinika_b's `test1_heading`/`test2_heading`/
@@ -213,11 +220,11 @@ chapter 1's newer architecture instead (user-confirmed decision, 2026-07-25):
   number itself is a plain digit, not translated. Reuse this composable pair for any
   future lesson that needs its own test ordering, rather than adding another
   `testN_heading`-style monolithic key.
-- **Two vocab TSVs coexist, don't confuse them**: `nouns.tsv`/`verbs.tsv`/`adjectives.tsv`
+- **Two vocab TSVs coexist, don't confuse them**: `nouns_ru.tsv`/`verbs_ru.tsv`/`adjectives_ru.tsv`
   (lemma-based, `Word\tTranslation`, the full 26/15/10-word curated class vocabulary from
   the dated master-notes section — feeds the common-words paradigm-drill tests) vs.
-  `poem_vocab.tsv` (form-based, only the poem's own inflected words — feeds the
-  translation-presence pool only, see above). `vocabulary.tsv` (3-col,
+  `poem_vocab_ru.tsv` (form-based, only the poem's own inflected words — feeds the
+  translation-presence pool only, see above). `vocabulary_ru.tsv` (3-col,
   `Word\tTranslation\tType`) is a third, non-drilled reference table for multi-word
   phrases/literary terms that don't fit a single-lemma drill — same pattern
   kapodistrias's own `vocabulary.tsv` already uses.
@@ -239,6 +246,10 @@ chapter 1's newer architecture instead (user-confirmed decision, 2026-07-25):
   `make check-kavafis-english ARGS="--kb <that file>"` guards the data.
   The language switcher lists English, Русский, Ελληνικά (the eee-project default and the order of the deployed hubs, Odyssey and Palaestra);
   the default selection stays Greek.
+- **File names (2026-11-30)**: every translation file of a Kavafis lesson names its language. The Russian files are `translations_ru.md` and `vocabulary_ru.tsv`, `nouns_ru.tsv`,
+  `verbs_ru.tsv`, `adjectives_ru.tsv`, `poem_vocab_ru.tsv`; there is no `X.tsv` or `translations.md` without a label, and `make check-kavafis-english` fails on one.
+  greek-knowledge-eee reads `X_ru.tsv` as the course vocabulary when `X.tsv` is not there (0.11.4). The Kapodistrias and Zorba layout above is different: there the file without a
+  label is the English one.
 
 ## Known gap: bare local-file reads break on a raw pre-publish molab upload
 

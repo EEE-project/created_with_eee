@@ -13,7 +13,7 @@ Found and fixed 2026-08-21 across ellinika_b and kapodistrias -- see
 AGENTS.md's "Vocabulary TSV translation collisions" section for the
 resolution priority (reuse the chapter's own richer translation first;
 propose+confirm with the user if the source material itself collapsed it;
-recognize genuine morphological doublets like κοιτάζω/κοιτάω as not an error).
+tell doublets of one verb like κοιτάζω/κοιτάω apart in the translation).
 
 Usage:
     python3 tools/check-vocab-collisions.py             # scan the whole repo

@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "marimo>=0.25.1",
-#     "eee-project>=1.26.0",
+#     "eee-project>=1.29.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 #     "unimorph-backend-eee>=1.0.3",
 #     "modern-greek-backend-eee>=1.0.0",
@@ -32,15 +32,8 @@ def _(lang_sel, mo):
 
 @app.cell(hide_code=True)
 def _(bridge, lang_sel, mo):
-    from eee_project import save_language_selection
-    save_language_selection(bridge, lang_sel)
-    mo.Html(f"""
-    <div class="eee-lang-picker" style="width:max-content;margin:6px 12px 0 auto;
-                background:white;padding:6px 10px;border-radius:8px;
-                box-shadow:0 2px 8px rgba(0,0,0,.12);">
-      {lang_sel}{bridge}
-    </div>
-    """)
+    from eee_project import language_picker
+    language_picker(mo, lang_sel, bridge)
     return
 
 
@@ -106,10 +99,17 @@ def _(TRANS_DESC: dict, eee, gu, lang_sel, mo, trans_selector):
 
 
 @app.cell(hide_code=True)
-def _(cfg, gu, lang_sel, mo):
+def _():
+    # The choices on the page: a new language builds the widgets again from these. A plain dict, so a write starts no rerun.
+    kept = {"ictus": True, "homer": True, "stanza": None, "direction": "grc_to_tr", "text": {}, "gloss": {}}
+    return (kept,)
+
+
+@app.cell(hide_code=True)
+def _(cfg, gu, kept, lang_sel, mo):
     from pathlib import Path as _P
-    SHOW_ICTUS = mo.ui.switch(value=True)
-    SHOW_HOMER = mo.ui.switch(value=True)
+    SHOW_ICTUS = mo.ui.switch(value=kept["ictus"], on_change=lambda value: kept.update(ictus=value))
+    SHOW_HOMER = mo.ui.switch(value=kept["homer"], on_change=lambda value: kept.update(homer=value))
 
     # Shared across all lessons. Fetched via ensure_file, not a bare local
     # read: molab only bundles files that live in the notebook's own directory,
@@ -140,6 +140,7 @@ def _(
     SHOW_ICTUS,
     STANZAS,
     eee,
+    kept,
     mo,
     stanza_selector,
     trans_selector,
@@ -159,6 +160,7 @@ def _(
         wrap=True,
         translation=None if _tr is None else _stanza["translations"].get(_tr, "—").split("\n"),
         notes=_stanza.get("margin_glosses", {}).get(_tr, {}),
+        keep=kept["text"],  # the clicked word stays on a new language or translator
     )
 
     mo.vstack([
@@ -169,10 +171,10 @@ def _(
 
 
 @app.cell(hide_code=True)
-def _(QUIZ_WORDS_RAW, build_period_tables, gu, lang_sel, text_widget):
+def _(QUIZ_WORDS_RAW, build_period_tables, gu, kept, lang_sel, text_widget):
     # Builds the panel and its period dropdown; shows nothing (the sheet cell below does).
     period_tables, period_selector, gloss_panel = gu.render_gloss_selector(
-        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value,
+        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value, keep=kept["gloss"],
     )
     return gloss_panel, period_selector, period_tables
 
@@ -241,11 +243,16 @@ def _(lang_sel, mo):
     | | Первичные оконч. (акт./мед.-пасс.) | Вторичные оконч. (акт./мед.-пасс.) |
     |---|---|---|
     | 1 ед. | ω / (ο)μαι | (ο)ν / (ο)μην |
-    | 2 ед. | εις / (ε)σαι > η | (ε)ς / (ε)σο > ου |
+    | 2 ед. | εις / (ε)σαι > ῃ | (ε)ς / (ε)σο > ου |
     | 3 ед. | ει / (ε)ται | (ε) / (ε)το |
     | 1 мн. | (ο)μεν / (ο)με(σ)θα | (ο)μεν / (ο)με(σ)θα |
     | 2 мн. | (ε)τε / (ε)σθε | (ε)τε / (ε)σθε |
     | 3 мн. | ουσι / (ο)νται | (ο)ν / (ο)ντο |
+
+    У Гомера во 2 л. ед. ч. мед.-пасс. залога окончания часто остаются неслитными.
+    Первичное окончание — **-εαι** (в конъюнктиве **-ηαι**). Вторичное окончание, которое есть и в повелительном
+    наклонении, — **-εο** (может стягиваться в **-ευ**).
+    Примеры: *κέλεαι* «ты велишь» (IX.274), *εὔχεο* «молись» (повел. накл., IX.412).
 
     #### Склонение ναῦς/νηῦς — «корабль»
 
@@ -259,9 +266,9 @@ def _(lang_sel, mo):
     #### Конструкция Accusativus cum infinitivo (Винительный с инфинитивом)
 
     **ἐκέλευσα** δ' ἑταίρους αὐτούς τ' **ἀμβαίνειν** (IX.177–178)
-    — управляющий глагол + вин. п. + вин. п. + инфинитив:
+    — управляющий глагол + вин. п. (*ἑταίρους* — субъект инфинитива; *αὐτούς* «сами» согласуется с ним) + инфинитив:
     «**Я приказал**, чтобы **товарищи сами взошли**» — по-русски
-    переводим придаточным с союзом «что, чтобы».
+    переводим придаточным с союзом «чтобы».
     """,
         "en": "",
         "el": "",
@@ -352,16 +359,17 @@ def _(gu, lang_sel, mo):
 
 
 @app.cell(hide_code=True)
-def _(gu, lang_sel, mo):
+def _(gu, kept, lang_sel, mo):
     _DIRECTION_OPTS = {
         gu.ui_label('stanza_match_toggle_grc_to_tr', lang_sel.value): "grc_to_tr",
         gu.ui_label('stanza_match_toggle_tr_to_grc', lang_sel.value): "tr_to_grc",
     }
     sm_direction = mo.ui.radio(
         options=_DIRECTION_OPTS,
-        value=list(_DIRECTION_OPTS.keys())[0],
+        value=next(k for k, v in _DIRECTION_OPTS.items() if v == kept["direction"]),
         label=gu.ui_label('stanza_match_direction_label', lang_sel.value),
         inline=True,
+        on_change=lambda value: kept.update(direction=value),
     )
     sm_direction
     return (sm_direction,)
@@ -663,11 +671,13 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(STANZAS, gu, lang_sel, mo):
+def _(STANZAS, gu, kept, lang_sel, mo):
+    _refs = [s["ref"] for s in STANZAS]
     stanza_selector = mo.ui.dropdown(
-        options=[s["ref"] for s in STANZAS],
-        value=STANZAS[0]["ref"],
+        options=_refs,
+        value=kept["stanza"] if kept["stanza"] in _refs else _refs[0],
         label=gu.ui_label('stanza_label', lang_sel.value),
+        on_change=lambda ref: kept.update(stanza=ref),
     )
     return (stanza_selector,)
 

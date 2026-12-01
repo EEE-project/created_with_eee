@@ -2,9 +2,12 @@
 """Check the English data of the Kavafis «Ithaka» lessons against their Russian counterparts and the Greek stanza.
 
 For each lesson (1, 2, 3, 4) of kavafis_ithaki:
-  * every `X_en.tsv` mirrors `X.tsv` -- same header, same rows in the same order on the key columns
-    (Word, plus Type for vocabulary.tsv; form/lemma/pos/context for poem_vocab.tsv), a non-empty gloss
-    (Translation, or meaning for poem_vocab.tsv) and no Cyrillic;
+  * every translation file has a language label (`_ru`, `_en`): there is no `X.tsv` or `translations.md`;
+    `translations_ru.md` and the `_ru`/`_en` pairs of nouns, verbs, adjectives and poem_vocab are there (the pair
+    of vocabulary only where the lesson has that table);
+  * every `X_en.tsv` mirrors `X_ru.tsv` -- same header, same rows in the same order on the key columns
+    (Word, plus Type for vocabulary; form/lemma/pos/context for poem_vocab), a non-empty gloss
+    (Translation, or meaning for poem_vocab) and no Cyrillic;
   * `language_notes.tsv` -- the comments of the "A mixed poetic language" cell -- has the columns fragments/ru/el/en (fragments: runs of the poem's own
     words, separated by " | "; selecting the comment highlights them), no empty cell, no Cyrillic in `el`/`en`, no note repeating its fragments at the
     start, every fragment found in greek.md, and no word of the poem claimed by two fragments (eee_project's `language_notes_problems`: the
@@ -39,6 +42,7 @@ TSV_KEYS = {  # file stem -> (key columns, gloss column)
     "adjectives": (["Word"], "Translation"),
     "poem_vocab": (["form", "lemma", "pos", "context"], "meaning"),
 }
+OPTIONAL_STEMS = {"vocabulary"}  # the reference table: not every lesson has one
 NOTES_COLUMNS = ["fragments", "ru", "el", "en"]
 ENGLISH_TRANSLATORS = ["literal", "Valassopoulo"]
 DESCRIBED = ["literal", "Valassopoulo", "Keeley/Sherrard"]
@@ -57,13 +61,22 @@ def read_greek(lesson_dir):  # the notes check and the translations check both n
     return parse_stanza_text((lesson_dir / "greek.md").read_text(encoding="utf-8"))
 
 
+def check_names(lesson_dir, problems):
+    for name in [f"{stem}.tsv" for stem in TSV_KEYS] + ["translations.md"]:
+        if (lesson_dir / name).exists():
+            problems.append(f"{lesson_dir / name}: no language label (the Russian file ends in _ru)")
+    if not (lesson_dir / "translations_ru.md").exists():
+        problems.append(f"{lesson_dir / 'translations_ru.md'}: missing")
+
+
 def check_tsvs(lesson_dir, problems):
     for stem, (keys, gloss) in TSV_KEYS.items():
-        ru, en = lesson_dir / f"{stem}.tsv", lesson_dir / f"{stem}_en.tsv"
-        if not ru.exists():
+        ru, en = lesson_dir / f"{stem}_ru.tsv", lesson_dir / f"{stem}_en.tsv"
+        if stem in OPTIONAL_STEMS and not ru.exists() and not en.exists():
             continue
-        if not en.exists():
-            problems.append(f"{en}: missing (the Russian {ru.name} exists)")
+        missing = [f"{p}: missing" for p in (ru, en) if not p.exists()]
+        if missing:
+            problems.extend(missing)
             continue
         ru_header, ru_rows = read_rows(ru)
         en_header, en_rows = read_rows(en)
@@ -163,6 +176,7 @@ def main():
     kb_trans = parse_stanza_translations(Path(args.kb).read_text(encoding="utf-8"))[0] if args.kb else None
     problems = []
     for lesson in LESSONS:
+        check_names(root / lesson, problems)
         check_tsvs(root / lesson, problems)
         check_translations(root / lesson, kb_trans, problems)
         check_language_notes(root / lesson, problems)

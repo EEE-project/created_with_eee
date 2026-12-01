@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "marimo>=0.25.1",
-#     "eee-project>=1.26.0",
+#     "eee-project>=1.29.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 #     "unimorph-backend-eee>=1.0.3",
 #     "modern-greek-backend-eee>=1.0.0",
@@ -35,15 +35,8 @@ def _(lang_sel, mo):
 
 @app.cell(hide_code=True)
 def _(bridge, lang_sel, mo):
-    from eee_project import save_language_selection
-    save_language_selection(bridge, lang_sel)
-    mo.Html(f"""
-    <div class="eee-lang-picker" style="width:max-content;margin:6px 12px 0 auto;
-                background:white;padding:6px 10px;border-radius:8px;
-                box-shadow:0 2px 8px rgba(0,0,0,.12);">
-      {lang_sel}{bridge}
-    </div>
-    """)
+    from eee_project import language_picker
+    language_picker(mo, lang_sel, bridge)
     return
 
 
@@ -97,10 +90,17 @@ def _(TRANS_DESC: dict, eee, gu, lang_sel, mo, trans_selector):
 
 
 @app.cell(hide_code=True)
-def _(cfg, gu, lang_sel, mo):
+def _():
+    # The choices on the page: a new language builds the widgets again from these. A plain dict, so a write starts no rerun.
+    kept = {"ictus": True, "homer": True, "stanza": None, "direction": "grc_to_tr", "text": {}, "gloss": {}}
+    return (kept,)
+
+
+@app.cell(hide_code=True)
+def _(cfg, gu, kept, lang_sel, mo):
     from pathlib import Path as _P
-    SHOW_ICTUS = mo.ui.switch(value=True)
-    SHOW_HOMER = mo.ui.switch(value=True)
+    SHOW_ICTUS = mo.ui.switch(value=kept["ictus"], on_change=lambda value: kept.update(ictus=value))
+    SHOW_HOMER = mo.ui.switch(value=kept["homer"], on_change=lambda value: kept.update(homer=value))
 
     # Shared across all 6 lessons. Fetched via ensure_file, not a bare local
     # read: molab only bundles files that live in the notebook's own directory,
@@ -131,6 +131,7 @@ def _(
     SHOW_ICTUS,
     STANZAS,
     eee,
+    kept,
     mo,
     stanza_selector,
     trans_selector,
@@ -150,6 +151,7 @@ def _(
         wrap=True,
         translation=None if _tr is None else _stanza["translations"].get(_tr, "—").split("\n"),
         notes=_stanza.get("margin_glosses", {}).get(_tr, {}),
+        keep=kept["text"],  # the clicked word stays on a new language or translator
     )
 
     mo.vstack([
@@ -160,10 +162,10 @@ def _(
 
 
 @app.cell(hide_code=True)
-def _(QUIZ_WORDS_RAW, build_period_tables, gu, lang_sel, text_widget):
+def _(QUIZ_WORDS_RAW, build_period_tables, gu, kept, lang_sel, text_widget):
     # Builds the panel and its period dropdown; shows nothing (the sheet cell below does).
     period_tables, period_selector, gloss_panel = gu.render_gloss_selector(
-        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value,
+        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value, keep=kept["gloss"],
     )
     return gloss_panel, period_selector, period_tables
 
@@ -198,9 +200,11 @@ def _(eee, lang_sel, mo):
     **Ὀδυσσεύς** ← **ὀδύσσομαι** — гневаться, ненавидеть
 
     > *πολλοῖσιν γὰρ ἐγώ γε ὀδυσσάμενος* (Od. XIX.407)
-    > «ибо на многих я гневался (и многие — на меня)»
+    > «ибо на многих я гневался» (и многие — на меня)
 
-    Имя означает «тот, кто причиняет / претерпевает страдания». Гомер использует его как этимологический символ судьбы героя.
+    В поэме имя объясняет Автолик, дед Одиссея: он даёт внуку это имя, потому что, по его словам, пришёл, гневаясь на многих
+    (Евстафий понимает эти слова иначе: «ненавидимый многими»). На Одиссея гневаются и боги (I.62, V.340). Это объяснение
+    самой поэмы, символ судьбы героя, а не доказанное происхождение слова.
 
     [«Μέγα Ἐτυμολογικόν»](https://el.wikipedia.org/wiki/Μέγα_Ετυμολογικόν)
     («Большой этимологический словарь») — крупнейший византийский лексикон,
@@ -208,7 +212,8 @@ def _(eee, lang_sel, mo):
     более ранних словарей; помимо не всегда точных этимологий, он сохранил
     немало фрагментов античных текстов, иначе утраченных
     ([издание Ф. Зильбурга, 1816↗](https://archive.org/details/etymologikontome00etymuoft)),
-    объясняет имя иначе — связывая с **ὁδός** «путь, дорога»:
+    объясняет имя иначе — связывая с **ὁδός** «путь, дорога». Рассказ старше словаря: схолии к «Одиссее» (песнь I)
+    и Евстафий (комментарий к XIX песни) приводят его по Силену Хиосскому («Мифические истории», кн. 2):
 
     > **κατὰ τὴν ὁδὸν ὗσεν ὁ Ζεύς**
     > «в пути пролил дождь Зевс»
@@ -225,9 +230,11 @@ def _(eee, lang_sel, mo):
     **Ὀδυσσεύς** ← **ὀδύσσομαι** — to be angry, to hate
 
     > *πολλοῖσιν γὰρ ἐγώ γε ὀδυσσάμενος* (Od. XIX.407)
-    > "for I have been angry with many (and many with me)"
+    > "for I have been angry with many" (and many with me)
 
-    The name means "the one who causes / endures suffering." Homer uses it as an etymological symbol of the hero's fate.
+    In the poem Autolycus, the grandfather of Odysseus, explains the name: he gives it because, as he says, he has come angry
+    with many (Eustathius reads the words differently: "hated by many"). The gods, too, are angry with Odysseus (I.62, V.340).
+    This is the poem's own explanation, a symbol of the hero's fate, not the proven history of the word.
 
     [«Μέγα Ἐτυμολογικόν»](https://el.wikipedia.org/wiki/Μέγα_Ετυμολογικόν)
     ("The Great Etymological Dictionary") — the largest Byzantine lexicon,
@@ -235,7 +242,8 @@ def _(eee, lang_sel, mo):
     earlier dictionaries; alongside not always accurate etymologies, it preserved
     many fragments of ancient texts otherwise lost
     ([F. Sylburg's 1816 edition ↗](https://archive.org/details/etymologikontome00etymuoft)),
-    explains the name differently — linking it to **ὁδός** "way, road":
+    explains the name differently — linking it to **ὁδός** "way, road". The tale is older than the dictionary: the scholia on
+    *Odyssey* Book I and Eustathius (in his commentary on Book XIX) quote it from Silenus of Chios (*Mythical Histories*, book 2):
 
     > **κατὰ τὴν ὁδὸν ὗσεν ὁ Ζεύς**
     > "on the road Zeus rained down"
@@ -252,9 +260,12 @@ def _(eee, lang_sel, mo):
     **Ὀδυσσεύς** ← **ὀδύσσομαι** — οργίζομαι, μισώ
 
     > *πολλοῖσιν γὰρ ἐγώ γε ὀδυσσάμενος* (Οδ. XIX.407)
-    > «γιατί με πολλούς έχω οργιστεί (κι εκείνοι μ' εμένα)»
+    > «γιατί με πολλούς έχω οργιστεί» (κι εκείνοι μ' εμένα)
 
-    Το όνομα σημαίνει «αυτός που προκαλεί / υφίσταται πόνο». Ο Όμηρος το χρησιμοποιεί ως ετυμολογικό σύμβολο της μοίρας του ήρωα.
+    Στο ποίημα το όνομα το εξηγεί ο Αυτόλυκος, ο παππούς του Οδυσσέα: δίνει στον εγγονό του αυτό το όνομα επειδή έρχεται,
+    όπως λέει, οργισμένος με πολλούς (ο Ευστάθιος καταλαβαίνει τα λόγια αλλιώς: «μισητός σε πολλούς»). Με τον Οδυσσέα
+    οργίζονται και οι θεοί (I.62, V.340). Πρόκειται για την εξήγηση του ίδιου του ποιήματος, σύμβολο της μοίρας του ήρωα, όχι για
+    την αποδεδειγμένη προέλευση της λέξης.
 
     Το [«Μέγα Ἐτυμολογικόν»](https://el.wikipedia.org/wiki/Μέγα_Ετυμολογικόν)
     — το μεγαλύτερο βυζαντινό λεξικό, συνταγμένο από άγνωστο συγγραφέα στο
@@ -262,7 +273,8 @@ def _(eee, lang_sel, mo):
     όχι πάντα ακριβείς, διέσωσε πολλά αποσπάσματα αρχαίων κειμένων που
     διαφορετικά θα είχαν χαθεί
     ([έκδοση F. Sylburg, 1816 ↗](https://archive.org/details/etymologikontome00etymuoft)),
-    εξηγεί το όνομα διαφορετικά — συνδέοντάς το με το **ὁδός** «δρόμος»:
+    εξηγεί το όνομα διαφορετικά — συνδέοντάς το με το **ὁδός** «δρόμος». Η ιστορία είναι παλαιότερη από το λεξικό: τα σχόλια στην
+    «Οδύσσεια» (βιβλίο I) και ο Ευστάθιος (στο υπόμνημά του, βιβλίο XIX) την παραδίδουν από τον Σιληνό τον Χίο («Μυθικές ιστορίες», βιβλίο 2):
 
     > **κατὰ τὴν ὁδὸν ὗσεν ὁ Ζεύς**
     > «στον δρόμο έβρεξε ο Δίας»
@@ -344,7 +356,7 @@ def _(eee, lang_sel, mo):
     **ἐνοσίχθων** («сотрясающий землю») — постоянный эпитет Посейдона:
     *ἐνοσι-* «сотрясение» + *χθών* «земля».
 
-    Тем же корнем образован эпитет горы Нерит на Итаке — **εἰνοσίφυλλος**
+    С тем же первым компонентом образован эпитет горы Нерит на Итаке — **εἰνοσίφυλλος**
     («колышущий листвой», *ἐνοσι-* + *φύλλον* «лист»). Он звучит и в нашем
     тексте (IX.21–22):
 
@@ -359,7 +371,7 @@ def _(eee, lang_sel, mo):
     **ἐνοσίχθων** ("earth-shaker") — a standing epithet of Poseidon:
     *ἐνοσι-* "shaking" + *χθών* "earth".
 
-    The same root forms the epithet of Mount Neriton on Ithaca —
+    The same first element appears in the epithet of Mount Neriton on Ithaca —
     **εἰνοσίφυλλος** ("leaf-shaking", *ἐνοσι-* + *φύλλον* "leaf"). It appears
     in our text too (IX.21–22):
 
@@ -374,7 +386,7 @@ def _(eee, lang_sel, mo):
     **ἐνοσίχθων** («αυτός που σείει τη γη») — πάγιο επίθετο του Ποσειδώνα:
     *ἐνοσι-* «σεισμός» + *χθών* «γη».
 
-    Από την ίδια ρίζα σχηματίζεται και το επίθετο του όρους Νήριτον στην
+    Με το ίδιο πρώτο συνθετικό σχηματίζεται και το επίθετο του όρους Νήριτον στην
     Ιθάκη — **εἰνοσίφυλλος** («αυτό που σείει τα φύλλα», *ἐνοσι-* + *φύλλον*
     «φύλλο»). Απαντά και στο κείμενό μας (IX.21–22):
 
@@ -524,7 +536,8 @@ def _(lang_sel, mo):
 
     - **ἐνίσπω** — форма аориста конъюнктива 1 л. ед. ч. от ἐνέπω (не
       настоящее время, несмотря на окончание **-ω**)
-    - **οὐρανὸν** — окончание **-ν** характерно для винительного падежа ед. числа
+    - **οὐρανὸν** — конечное **-ν** здесь показывает винительный падеж ед. числа
+    (не всякое конечное -ν — окончание: бывает и подвижное ν для благозвучия, как в **νεφέεσσιν** «облаками»)
     - **νῆσος** – **νῆσοι** — остров-острова, именительный падеж ед. и мн. числа
     - **αὐτός** – **αὐτή** — сам-сама, мужской и женский род (часто обозначаются
       окончаниями **-ος** и **-η**)
@@ -535,7 +548,8 @@ def _(lang_sel, mo):
 
     - **ἐνίσπω** — aorist subjunctive, 1st person singular, of ἐνέπω (not
       present tense, despite the **-ω** ending)
-    - **οὐρανὸν** — the **-ν** ending is typical of the accusative singular
+    - **οὐρανὸν** — here the final **-ν** is the accusative singular ending
+    (not every final -ν is an ending: there is also the movable ν, added for euphony, as in **νεφέεσσιν** "clouds")
     - **νῆσος** – **νῆσοι** — island–islands, nominative singular and plural
     - **αὐτός** – **αὐτή** — himself–herself, masculine and feminine (often
       marked by the endings **-ος** and **-η**)
@@ -546,7 +560,8 @@ def _(lang_sel, mo):
 
     - **ἐνίσπω** — τύπος υποτακτικής αορίστου, 1ο πρόσωπο ενικού, του ἐνέπω
       (όχι ενεστώτας, παρά την κατάληξη **-ω**)
-    - **οὐρανὸν** — η κατάληξη **-ν** είναι χαρακτηριστική της αιτιατικής ενικού
+    - **οὐρανὸν** — εδώ το τελικό **-ν** είναι η κατάληξη της αιτιατικής ενικού
+    (δεν είναι κάθε τελικό -ν κατάληξη: υπάρχει και το ευφωνικό (εφελκυστικό) ν, όπως στο **νεφέεσσιν** «με σύννεφα»)
     - **νῆσος** – **νῆσοι** — νησί–νησιά, ονομαστική ενικού και πληθυντικού
     - **αὐτός** – **αὐτή** — ο ίδιος–η ίδια, αρσενικό και θηλυκό γένος (συχνά
       δηλώνονται με τις καταλήξεις **-ος** και **-η**)
@@ -638,16 +653,17 @@ def _(gu, lang_sel, mo):
 
 
 @app.cell(hide_code=True)
-def _(gu, lang_sel, mo):
+def _(gu, kept, lang_sel, mo):
     _DIRECTION_OPTS = {
         gu.ui_label('stanza_match_toggle_grc_to_tr', lang_sel.value): "grc_to_tr",
         gu.ui_label('stanza_match_toggle_tr_to_grc', lang_sel.value): "tr_to_grc",
     }
     sm_direction = mo.ui.radio(
         options=_DIRECTION_OPTS,
-        value=list(_DIRECTION_OPTS.keys())[0],
+        value=next(k for k, v in _DIRECTION_OPTS.items() if v == kept["direction"]),
         label=gu.ui_label('stanza_match_direction_label', lang_sel.value),
         inline=True,
+        on_change=lambda value: kept.update(direction=value),
     )
     sm_direction
     return (sm_direction,)
@@ -957,11 +973,13 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(STANZAS, gu, lang_sel, mo):
+def _(STANZAS, gu, kept, lang_sel, mo):
+    _refs = [s["ref"] for s in STANZAS]
     stanza_selector = mo.ui.dropdown(
-        options=[s["ref"] for s in STANZAS],
-        value=STANZAS[0]["ref"],
+        options=_refs,
+        value=kept["stanza"] if kept["stanza"] in _refs else _refs[0],
         label=gu.ui_label('stanza_label', lang_sel.value),
+        on_change=lambda ref: kept.update(stanza=ref),
     )
     return (stanza_selector,)
 

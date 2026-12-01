@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Check that every Odyssey lesson passes by_translator=True to balance_presence_items. Read-only, no network, takes a second.
+"""Check that every lesson passes by_translator=True to balance_presence_items. Read-only, no network, takes a second.
 
 A session of the exercise "is the word reflected in the translation" is split by answer ("yes" and "no") only, unless the call passes
 by_translator=True (eee-project 1.26.0). Then a translator whose rendering omits many words supplies most of the session (one translator
-supplied 7 of the 10 items). The Kavafis lessons have one translator and are not checked.
+supplied 7 of the 10 items). The Kavafis lessons have three translators in Russian and one in English and Greek, where the flag changes nothing.
 
 Usage:
-    python3 tools/check-presence-balance.py                                # every notebook below ancient_greek/odyssey
+    python3 tools/check-presence-balance.py                                # every notebook below ancient_greek and modern_greek
     python3 tools/check-presence-balance.py ancient_greek/odyssey/2026_06_01/notebook.py
 
 Exit status 0: every call has the flag; 1: a call lacks it; 2: nothing to check (a mistyped path never counts as a pass).
@@ -16,7 +16,7 @@ import pathlib
 import sys
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-DEFAULT_SCOPE = "ancient_greek/odyssey"
+DEFAULT_SCOPES = ("ancient_greek", "modern_greek")
 
 
 def notebooks(scope: pathlib.Path) -> "list[pathlib.Path]":
@@ -38,7 +38,7 @@ def calls_without_the_flag(path: pathlib.Path) -> "tuple[int, list[int]]":
 
 
 def main() -> None:
-    scopes = [pathlib.Path(arg) for arg in sys.argv[1:]] or [pathlib.Path(DEFAULT_SCOPE)]
+    scopes = [pathlib.Path(arg) for arg in sys.argv[1:] or DEFAULT_SCOPES]
     files = sorted({f for scope in scopes for f in notebooks(scope)})
     if not files:
         print(f"cannot run: no notebook below {', '.join(map(str, scopes))}", file=sys.stderr)

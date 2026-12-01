@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "marimo>=0.25.1",
-#     "eee-project>=1.26.0",
+#     "eee-project>=1.29.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 #     "unimorph-backend-eee>=1.0.3",
 #     "modern-greek-backend-eee>=1.0.0",
@@ -35,15 +35,8 @@ def _(lang_sel, mo):
 
 @app.cell(hide_code=True)
 def _(bridge, lang_sel, mo):
-    from eee_project import save_language_selection
-    save_language_selection(bridge, lang_sel)
-    mo.Html(f"""
-    <div class="eee-lang-picker" style="width:max-content;margin:6px 12px 0 auto;
-                background:white;padding:6px 10px;border-radius:8px;
-                box-shadow:0 2px 8px rgba(0,0,0,.12);">
-      {lang_sel}{bridge}
-    </div>
-    """)
+    from eee_project import language_picker
+    language_picker(mo, lang_sel, bridge)
     return
 
 
@@ -97,10 +90,17 @@ def _(TRANS_DESC: dict, eee, gu, lang_sel, mo, trans_selector):
 
 
 @app.cell(hide_code=True)
-def _(cfg, gu, lang_sel, mo):
+def _():
+    # The choices on the page: a new language builds the widgets again from these. A plain dict, so a write starts no rerun.
+    kept = {"ictus": True, "homer": True, "stanza": None, "direction": "grc_to_tr", "text": {}, "gloss": {}}
+    return (kept,)
+
+
+@app.cell(hide_code=True)
+def _(cfg, gu, kept, lang_sel, mo):
     from pathlib import Path as _P
-    SHOW_ICTUS = mo.ui.switch(value=True)
-    SHOW_HOMER = mo.ui.switch(value=True)
+    SHOW_ICTUS = mo.ui.switch(value=kept["ictus"], on_change=lambda value: kept.update(ictus=value))
+    SHOW_HOMER = mo.ui.switch(value=kept["homer"], on_change=lambda value: kept.update(homer=value))
 
     # Shared across all 6 lessons. Fetched via ensure_file, not a bare local
     # read: molab only bundles files that live in the notebook's own directory,
@@ -131,6 +131,7 @@ def _(
     SHOW_ICTUS,
     STANZAS,
     eee,
+    kept,
     mo,
     stanza_selector,
     trans_selector,
@@ -150,6 +151,7 @@ def _(
         wrap=True,
         translation=None if _tr is None else _stanza["translations"].get(_tr, "—").split("\n"),
         notes=_stanza.get("margin_glosses", {}).get(_tr, {}),
+        keep=kept["text"],  # the clicked word stays on a new language or translator
     )
 
     mo.vstack([
@@ -160,10 +162,10 @@ def _(
 
 
 @app.cell(hide_code=True)
-def _(QUIZ_WORDS_RAW, build_period_tables, gu, lang_sel, text_widget):
+def _(QUIZ_WORDS_RAW, build_period_tables, gu, kept, lang_sel, text_widget):
     # Builds the panel and its period dropdown; shows nothing (the sheet cell below does).
     period_tables, period_selector, gloss_panel = gu.render_gloss_selector(
-        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value,
+        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value, keep=kept["gloss"],
     )
     return gloss_panel, period_selector, period_tables
 
@@ -199,9 +201,11 @@ def _(eee, lang_sel, mo):
     **Ὀδυσσεύς** ← **ὀδύσσομαι** — to be angry, to hate
 
     > *πολλοῖσιν γὰρ ἐγώ γε ὀδυσσάμενος* (Od. XIX.407)
-    > "for I have been angry with many (and many with me)"
+    > "for I have been angry with many" (and many with me)
 
-    The name means "the one who causes / endures suffering." Homer uses it as an etymological symbol of the hero's fate.
+    In the poem Autolycus, the grandfather of Odysseus, explains the name: he gives it because, as he says, he has come angry
+    with many (Eustathius reads the words differently: "hated by many"). The gods, too, are angry with Odysseus (I.62, V.340).
+    This is the poem's own explanation, a symbol of the hero's fate, not the proven history of the word.
 
     [«Μέγα Ἐτυμολογικόν»](https://el.wikipedia.org/wiki/Μέγα_Ετυμολογικόν)
     ("The Great Etymological Dictionary") — the largest Byzantine lexicon,
@@ -209,7 +213,8 @@ def _(eee, lang_sel, mo):
     earlier dictionaries; alongside not always accurate etymologies, it preserved
     many fragments of ancient texts otherwise lost
     ([F. Sylburg's 1816 edition ↗](https://archive.org/details/etymologikontome00etymuoft)),
-    explains the name differently — linking it to **ὁδός** "way, road":
+    explains the name differently — linking it to **ὁδός** "way, road". The tale is older than the dictionary: the scholia on
+    *Odyssey* Book I and Eustathius (in his commentary on Book XIX) quote it from Silenus of Chios (*Mythical Histories*, book 2):
 
     > **κατὰ τὴν ὁδὸν ὗσεν ὁ Ζεύς**
     > "on the road Zeus rained down"
@@ -271,7 +276,7 @@ def _(eee, lang_sel, mo):
     **ἐνοσίχθων** ("earth-shaker") — a standing epithet of Poseidon:
     *ἐνοσι-* "shaking" + *χθών* "earth".
 
-    The same root forms the epithet of Mount Neriton on Ithaca —
+    The same first element appears in the epithet of Mount Neriton on Ithaca —
     **εἰνοσίφυλλος** ("leaf-shaking", *ἐνοσι-* + *φύλλον* "leaf"). It appears
     in our text too (IX.21–22):
 
@@ -358,7 +363,8 @@ def _(lang_sel, mo):
 
     - **ἐνίσπω** — aorist subjunctive, 1st person singular, of ἐνέπω (not
       present tense, despite the **-ω** ending)
-    - **οὐρανὸν** — the **-ν** ending is typical of the accusative singular
+    - **οὐρανὸν** — here the final **-ν** is the accusative singular ending
+    (not every final -ν is an ending: there is also the movable ν, added for euphony, as in **νεφέεσσιν** "clouds")
     - **νῆσος** – **νῆσοι** — island–islands, nominative singular and plural
     - **αὐτός** – **αὐτή** — himself–herself, masculine and feminine (often
       marked by the endings **-ος** and **-η**)
@@ -451,16 +457,17 @@ def _(gu, lang_sel, mo):
 
 
 @app.cell(hide_code=True)
-def _(gu, lang_sel, mo):
+def _(gu, kept, lang_sel, mo):
     _DIRECTION_OPTS = {
         gu.ui_label('stanza_match_toggle_grc_to_tr', lang_sel.value): "grc_to_tr",
         gu.ui_label('stanza_match_toggle_tr_to_grc', lang_sel.value): "tr_to_grc",
     }
     sm_direction = mo.ui.radio(
         options=_DIRECTION_OPTS,
-        value=list(_DIRECTION_OPTS.keys())[0],
+        value=next(k for k, v in _DIRECTION_OPTS.items() if v == kept["direction"]),
         label=gu.ui_label('stanza_match_direction_label', lang_sel.value),
         inline=True,
+        on_change=lambda value: kept.update(direction=value),
     )
     sm_direction
     return (sm_direction,)
@@ -770,11 +777,13 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(STANZAS, gu, lang_sel, mo):
+def _(STANZAS, gu, kept, lang_sel, mo):
+    _refs = [s["ref"] for s in STANZAS]
     stanza_selector = mo.ui.dropdown(
-        options=[s["ref"] for s in STANZAS],
-        value=STANZAS[0]["ref"],
+        options=_refs,
+        value=kept["stanza"] if kept["stanza"] in _refs else _refs[0],
         label=gu.ui_label('stanza_label', lang_sel.value),
+        on_change=lambda ref: kept.update(stanza=ref),
     )
     return (stanza_selector,)
 

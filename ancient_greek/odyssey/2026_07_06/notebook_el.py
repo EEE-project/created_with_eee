@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "marimo>=0.25.1",
-#     "eee-project>=1.26.0",
+#     "eee-project>=1.29.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 #     "unimorph-backend-eee>=1.0.3",
 #     "modern-greek-backend-eee>=1.0.0",
@@ -32,15 +32,8 @@ def _(lang_sel, mo):
 
 @app.cell(hide_code=True)
 def _(bridge, lang_sel, mo):
-    from eee_project import save_language_selection
-    save_language_selection(bridge, lang_sel)
-    mo.Html(f"""
-    <div class="eee-lang-picker" style="width:max-content;margin:6px 12px 0 auto;
-                background:white;padding:6px 10px;border-radius:8px;
-                box-shadow:0 2px 8px rgba(0,0,0,.12);">
-      {lang_sel}{bridge}
-    </div>
-    """)
+    from eee_project import language_picker
+    language_picker(mo, lang_sel, bridge)
     return
 
 
@@ -75,7 +68,7 @@ def _(eee, lang_sel, mo):
     ])
     _img = eee.magnify_image(mo, _thumb_path, raw_base="https://codeberg.org/EEE-project/created_with_eee/raw/branch/main/ancient_greek/odyssey/2026_07_06", width=280)
     _cap = mo.md(
-            "<div style='font-size:.8em;color:#9ca3af;text-align:center'>"
+            "<div style='font-size:.8em;color:#6b7280;color:light-dark(#6b7280,#9ca3af);text-align:center'>"
             "<i>Ziziphus jujuba</i> — Adolphus Ypey, <i>Afbeeldingen der artseny-gewassen</i>, 1813</div>"
         )
 
@@ -110,10 +103,17 @@ def _(TRANS_DESC, eee, gu, lang_sel, mo, trans_selector):
 
 
 @app.cell(hide_code=True)
-def _(cfg, gu, lang_sel, mo):
+def _():
+    # The choices on the page: a new language builds the widgets again from these. A plain dict, so a write starts no rerun.
+    kept = {"ictus": True, "homer": True, "stanza": None, "direction": "grc_to_tr", "text": {}, "gloss": {}}
+    return (kept,)
+
+
+@app.cell(hide_code=True)
+def _(cfg, gu, kept, lang_sel, mo):
     from pathlib import Path as _P
-    SHOW_ICTUS = mo.ui.switch(value=True)
-    SHOW_HOMER = mo.ui.switch(value=True)
+    SHOW_ICTUS = mo.ui.switch(value=kept["ictus"], on_change=lambda value: kept.update(ictus=value))
+    SHOW_HOMER = mo.ui.switch(value=kept["homer"], on_change=lambda value: kept.update(homer=value))
 
     # Shared across all lessons. Fetched via ensure_file, not a bare local
     # read: molab only bundles files that live in the notebook's own directory,
@@ -144,6 +144,7 @@ def _(
     SHOW_ICTUS,
     STANZAS,
     eee,
+    kept,
     mo,
     stanza_selector,
     trans_selector,
@@ -163,6 +164,7 @@ def _(
         wrap=True,
         translation=None if _tr is None else _stanza["translations"].get(_tr, "—").split("\n"),
         notes=_stanza.get("margin_glosses", {}).get(_tr, {}),
+        keep=kept["text"],  # the clicked word stays on a new language or translator
     )
 
     mo.vstack([
@@ -173,10 +175,10 @@ def _(
 
 
 @app.cell(hide_code=True)
-def _(QUIZ_WORDS_RAW, build_period_tables, gu, lang_sel, text_widget):
+def _(QUIZ_WORDS_RAW, build_period_tables, gu, kept, lang_sel, text_widget):
     # Builds the panel and its period dropdown; shows nothing (the sheet cell below does).
     period_tables, period_selector, gloss_panel = gu.render_gloss_selector(
-        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value,
+        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value, keep=kept["gloss"],
     )
     return gloss_panel, period_selector, period_tables
 
@@ -208,7 +210,7 @@ def _(lang_sel, mo):
     ## Τι φυτό ήταν ο «λωτός»;
 
     Ποιο ακριβώς φυτό έτρωγαν οι λωτοφάγοι στον Όμηρο δεν είναι γνωστό με
-    βεβαιότητα. Ο Ηρόδοτος το περιγράφει δύο φορές.
+    βεβαιότητα. Ο Ηρόδοτος ονομάζει «λωτό» δύο διαφορετικά φυτά.
 
     **Hdt. II.92** (για τον αιγυπτιακό λωτό):
 
@@ -233,12 +235,12 @@ def _(lang_sel, mo):
 
     **Πολύβιος**
     (2ος αι. π.Χ., την περιγραφή του διέσωσε ο Αθήναιος, «Δειπνοσοφισταί», XIV 651d) περιγράφει ένα φυτό που οι βοτανολόγοι ταυτίζουν με την
-    **τζιτζιφιά** (*Ziziphus lotus*, άγρια τζίτζιφα, συγγενής της κοινής
-    τζίτζιφας): αγκαθωτός θάμνος με μικρά φύλλα, καρπός στο μέγεθος στρογγυλής
+    **τζιτζιφιά** (*Ziziphus lotus*, άγρια τζιτζιφιά, συγγενής της κοινής
+    τζιτζιφιάς): αγκαθωτός θάμνος με πράσινα φύλλα σαν του ράμνου, μόνο λίγο πιο πλατιά και πιο «βαθιά» (*βαθύτερον*, με αβέβαιη εδώ σημασία), καρπός στο μέγεθος στρογγυλής
     ελιάς, που ωριμάζοντας γίνεται πορφυρός, από τον οποίο, όπως από
     τους χουρμάδες, έφτιαχναν κρασί. Παλαιότερα για το φυτό είχαν γράψει
-    ο Ηρόδοτος και ο Θεόφραστος, αργότερα το έκανε δημοφιλές ο Πλίνιος
-    ο Πρεσβύτερος.
+    ο Ηρόδοτος και ο Θεόφραστος, αργότερα για τον λωτό των λωτοφάγων έγραψε και ο Πλίνιος
+    ο Πρεσβύτερος («Φυσική Ιστορία», XIII.104–106)· τον ταύτισε όμως με άλλο δέντρο, που φυτρώνει στην Ιταλία.
     """,
     }
     mo.md(_TXT.get(lang_sel.value, _TXT["ru"]))
@@ -253,7 +255,7 @@ def _(lang_sel, mo):
         "el": r"""
     ## Λωτός — παγίδα λέξης
 
-    Στα νέα ελληνικά, η ίδια λέξη *[λωτός](https://el.wiktionary.org/wiki/%CE%BB%CF%89%CF%84%CF%8C%CF%82)* χρησιμοποιείται και για τον **υδρόβιο λωτό**, και για το **κάκι** (από το *Diospyros lotus* — το άγριο κάκι) — ξεχωρίζουν από τα συμφραζόμενα.
+    Στα νέα ελληνικά, η ίδια λέξη *[λωτός](https://el.wiktionary.org/wiki/%CE%BB%CF%89%CF%84%CF%8C%CF%82)* δηλώνει φυτά του γένους *Lotus* των ψυχανθών, τον **υδρόβιο λωτό** (γνωστό από αρχαία διακοσμητικά μοτίβα), τον καρπό φυτών του γένους *Diospyros* (το **κάκι**) και τον μυθικό καρπό των λωτοφάγων — ξεχωρίζουν από τα συμφραζόμενα.
 
     Ο χουρμάς πάλι είναι *[χουρμάς](https://el.wiktionary.org/wiki/%CF%87%CE%BF%CF%85%CF%81%CE%BC%CE%AC%CF%82)*, και ο φοίνικας (το δέντρο) είναι *[φοίνικας](https://el.wiktionary.org/wiki/%CF%86%CE%BF%CE%AF%CE%BD%CE%B9%CE%BA%CE%B1%CF%82)*.
     """,
@@ -344,16 +346,17 @@ def _(gu, lang_sel, mo):
 
 
 @app.cell(hide_code=True)
-def _(gu, lang_sel, mo):
+def _(gu, kept, lang_sel, mo):
     _DIRECTION_OPTS = {
         gu.ui_label('stanza_match_toggle_grc_to_tr', lang_sel.value): "grc_to_tr",
         gu.ui_label('stanza_match_toggle_tr_to_grc', lang_sel.value): "tr_to_grc",
     }
     sm_direction = mo.ui.radio(
         options=_DIRECTION_OPTS,
-        value=list(_DIRECTION_OPTS.keys())[0],
+        value=next(k for k, v in _DIRECTION_OPTS.items() if v == kept["direction"]),
         label=gu.ui_label('stanza_match_direction_label', lang_sel.value),
         inline=True,
+        on_change=lambda value: kept.update(direction=value),
     )
     sm_direction
     return (sm_direction,)
@@ -655,11 +658,13 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(STANZAS, gu, lang_sel, mo):
+def _(STANZAS, gu, kept, lang_sel, mo):
+    _refs = [s["ref"] for s in STANZAS]
     stanza_selector = mo.ui.dropdown(
-        options=[s["ref"] for s in STANZAS],
-        value=STANZAS[0]["ref"],
+        options=_refs,
+        value=kept["stanza"] if kept["stanza"] in _refs else _refs[0],
         label=gu.ui_label('stanza_label', lang_sel.value),
+        on_change=lambda ref: kept.update(stanza=ref),
     )
     return (stanza_selector,)
 

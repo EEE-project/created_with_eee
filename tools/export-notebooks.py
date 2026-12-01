@@ -5,12 +5,13 @@ Wraps `marimo export html-wasm`, writing each notebook's export into the
 same relative directory it already occupies on the pages branch (mirroring
 its position under the source tree on main). Safe to re-run -- each export
 clears its own target directory first, then writes fresh output (`-f`),
-leaving every other directory untouched. The target directory holds only
-generated output (index.html, favicons, manifest, content-hashed assets/) --
-clearing it first matters because Vite/Rollup hashes asset filenames, so
-`-f` alone overwrites files it's about to rewrite but never deletes files
-from a previous export that the new build simply doesn't reference anymore;
-without the clear, stale content-hashed bundles accumulate forever.
+leaving every other directory untouched. A start-page notebook is refused (its
+folder holds the lessons below it; `make gen-hub` builds start pages). The
+target directory holds only generated output (index.html, favicons, manifest,
+content-hashed assets/) -- clearing it first matters because Vite/Rollup hashes
+asset filenames, so `-f` alone overwrites files it's about to rewrite but never
+deletes files from a previous export that the new build simply doesn't reference
+anymore; without the clear, stale content-hashed bundles accumulate forever.
 
 Each page also carries the lesson's text data files (tools/_embed_data.py), so
 it makes no request for them while it starts. The page is then a snapshot: a
@@ -45,6 +46,7 @@ import tempfile
 import _embed_data
 import _loader
 import _paradigm_pack
+from gen_hub import start_page_error
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -95,6 +97,8 @@ def main() -> None:
     parser.add_argument("notebooks", nargs="+", type=pathlib.Path,
                          help="Notebook source paths, relative to this repo's root")
     args = parser.parse_args()
+    if refused := list(filter(None, map(start_page_error, args.notebooks))):
+        parser.error("\n".join(refused))
 
     failed = []
     for notebook in args.notebooks:

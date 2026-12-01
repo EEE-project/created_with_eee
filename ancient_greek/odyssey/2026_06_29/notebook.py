@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "marimo>=0.25.1",
-#     "eee-project>=1.26.0",
+#     "eee-project>=1.29.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 #     "unimorph-backend-eee>=1.0.3",
 #     "modern-greek-backend-eee>=1.0.0",
@@ -32,15 +32,8 @@ def _(lang_sel, mo):
 
 @app.cell(hide_code=True)
 def _(bridge, lang_sel, mo):
-    from eee_project import save_language_selection
-    save_language_selection(bridge, lang_sel)
-    mo.Html(f"""
-    <div class="eee-lang-picker" style="width:max-content;margin:6px 12px 0 auto;
-                background:white;padding:6px 10px;border-radius:8px;
-                box-shadow:0 2px 8px rgba(0,0,0,.12);">
-      {lang_sel}{bridge}
-    </div>
-    """)
+    from eee_project import language_picker
+    language_picker(mo, lang_sel, bridge)
     return
 
 
@@ -107,10 +100,17 @@ def _(TRANS_DESC: dict, eee, gu, lang_sel, mo, trans_selector):
 
 
 @app.cell(hide_code=True)
-def _(cfg, gu, lang_sel, mo):
+def _():
+    # The choices on the page: a new language builds the widgets again from these. A plain dict, so a write starts no rerun.
+    kept = {"ictus": True, "homer": True, "stanza": None, "direction": "grc_to_tr", "text": {}, "gloss": {}}
+    return (kept,)
+
+
+@app.cell(hide_code=True)
+def _(cfg, gu, kept, lang_sel, mo):
     from pathlib import Path as _P
-    SHOW_ICTUS = mo.ui.switch(value=True)
-    SHOW_HOMER = mo.ui.switch(value=True)
+    SHOW_ICTUS = mo.ui.switch(value=kept["ictus"], on_change=lambda value: kept.update(ictus=value))
+    SHOW_HOMER = mo.ui.switch(value=kept["homer"], on_change=lambda value: kept.update(homer=value))
 
     # Shared across all lessons. Fetched via ensure_file, not a bare local
     # read: molab only bundles files that live in the notebook's own directory,
@@ -141,6 +141,7 @@ def _(
     SHOW_ICTUS,
     STANZAS,
     eee,
+    kept,
     mo,
     stanza_selector,
     trans_selector,
@@ -160,6 +161,7 @@ def _(
         wrap=True,
         translation=None if _tr is None else _stanza["translations"].get(_tr, "—").split("\n"),
         notes=_stanza.get("margin_glosses", {}).get(_tr, {}),
+        keep=kept["text"],  # the clicked word stays on a new language or translator
     )
 
     mo.vstack([
@@ -170,10 +172,10 @@ def _(
 
 
 @app.cell(hide_code=True)
-def _(QUIZ_WORDS_RAW, build_period_tables, gu, lang_sel, text_widget):
+def _(QUIZ_WORDS_RAW, build_period_tables, gu, kept, lang_sel, text_widget):
     # Builds the panel and its period dropdown; shows nothing (the sheet cell below does).
     period_tables, period_selector, gloss_panel = gu.render_gloss_selector(
-        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value,
+        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value, keep=kept["gloss"],
     )
     return gloss_panel, period_selector, period_tables
 
@@ -209,10 +211,13 @@ def _(eee, lang_sel, mo):
       (*аугмент*). Но **у Гомера** аугмента вполне может и не быть: тогда прошедшее
       опознаётся по окончаниям и иногда по изменившейся основе.
       *πλέομεν* — и «мы поплыли», и «мы плывём»: формы настоящего и имперфекта совпали.
-    - В древнегреческом есть **артикль** — всегда определённый; ставится перед словом
-      и повторяет его падеж. В большинстве падежей начинается на **τ-**: *τῶν δειλῶν*.
+    - В древнегреческом есть только определённый **артикль** (неопределённого нет); он обычно ставится перед словом
+      и согласуется с ним в роде, числе и падеже. Большинство его форм начинается на **τ-**: *τῶν δειλῶν ἑτάρων* (IX.65).
+      У Гомера **ὁ, ἡ, τό** обычно служит указательным местоимением («тот», «он»).
     - У древнегреческого глагола три **залога**: *активный* (я делаю), *медиальный*
-      (я делаю сам, для себя, в своих интересах) и *пассивный* (со мной делают).
+      (действие касается самого действующего: я делаю что-то с собой или для
+      себя, в своих интересах) и *пассивный* (со мной делают). Некоторые глаголы не имеют
+      активных форм: *δύναμαι* «могу», *λιλαίομαι* «страстно желаю», *νέομαι* «возвращаюсь».
 
     Предлоги места и направления — **куда**, **откуда**, **где** — вокруг «сосуда» ἐν:
     """,
@@ -226,12 +231,14 @@ def _(eee, lang_sel, mo):
       changed stem.
       *πλέομεν* means both "we sailed" and "we sail": the present and
       imperfect forms coincide.
-    - Ancient Greek has an **article** — always definite; it is placed before
-      the word and matches its case. In most cases it begins with **τ-**:
-      *τῶν δειλῶν*.
+    - Ancient Greek has only a definite **article** (there is no indefinite one); it is usually placed before
+      the word and agrees with it in gender, number and case. Most of its forms begin with **τ-**:
+      *τῶν δειλῶν ἑτάρων* (IX.65). In Homer **ὁ, ἡ, τό** is usually a demonstrative pronoun ("that one", "he, she, it").
     - The Ancient Greek verb has three **voices**: *active* (I do), *middle*
-      (I do it myself, for myself, in my own interest), and *passive* (it is
-      done to me).
+      (the action concerns the one who acts: I do something to myself, or for
+      myself, in my own interest), and *passive* (it is
+      done to me). Some verbs have no active forms: *δύναμαι* "I can",
+      *λιλαίομαι* "I long", *νέομαι* "I return".
 
     Prepositions of place and direction — **to where**, **from where**, **where** —
     around the "vessel" ἐν:
@@ -246,12 +253,14 @@ def _(eee, lang_sel, mo):
       καταλήξεις και μερικές φορές από το αλλαγμένο θέμα.
       Το *πλέομεν* σημαίνει και «πλεύσαμε» και «πλέουμε»: οι τύποι του
       ενεστώτα και του παρατατικού συμπίπτουν.
-    - Η αρχαία ελληνική έχει **άρθρο** — πάντα οριστικό· τοποθετείται πριν
-      από τη λέξη και συμφωνεί με την πτώση της. Στις περισσότερες πτώσεις
-      αρχίζει με **τ-**: *τῶν δειλῶν*.
+    - Η αρχαία ελληνική έχει μόνο οριστικό **άρθρο** (αόριστο δεν υπάρχει)· συνήθως τοποθετείται πριν
+      από τη λέξη και συμφωνεί μαζί της σε γένος, αριθμό και πτώση. Οι περισσότεροι τύποι του
+      αρχίζουν με **τ-**: *τῶν δειλῶν ἑτάρων* (IX.65). Στον Όμηρο το **ὁ, ἡ, τό** είναι συνήθως δεικτική αντωνυμία («αυτός», «εκείνος»).
     - Το αρχαιοελληνικό ρήμα έχει τρεις **φωνές**: *ενεργητική* (κάνω), *μέση*
-      (κάνω κάτι ο ίδιος, για τον εαυτό μου, προς το συμφέρον μου) και
-      *παθητική* (μου το κάνουν).
+      (η ενέργεια αφορά το ίδιο το υποκείμενο: κάνω κάτι στον εαυτό μου ή για
+      τον εαυτό μου, προς το συμφέρον μου) και
+      *παθητική* (μου το κάνουν). Μερικά ρήματα δεν έχουν ενεργητικούς τύπους:
+      *δύναμαι* «μπορώ», *λιλαίομαι* «ποθώ», *νέομαι* «επιστρέφω».
 
     Προθέσεις τόπου και κατεύθυνσης — **προς τα πού**, **από πού**, **πού** — γύρω από το
     «δοχείο» ἐν:
@@ -420,16 +429,17 @@ def _(gu, lang_sel, mo):
 
 
 @app.cell(hide_code=True)
-def _(gu, lang_sel, mo):
+def _(gu, kept, lang_sel, mo):
     _DIRECTION_OPTS = {
         gu.ui_label('stanza_match_toggle_grc_to_tr', lang_sel.value): "grc_to_tr",
         gu.ui_label('stanza_match_toggle_tr_to_grc', lang_sel.value): "tr_to_grc",
     }
     sm_direction = mo.ui.radio(
         options=_DIRECTION_OPTS,
-        value=list(_DIRECTION_OPTS.keys())[0],
+        value=next(k for k, v in _DIRECTION_OPTS.items() if v == kept["direction"]),
         label=gu.ui_label('stanza_match_direction_label', lang_sel.value),
         inline=True,
+        on_change=lambda value: kept.update(direction=value),
     )
     sm_direction
     return (sm_direction,)
@@ -731,11 +741,13 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(STANZAS, gu, lang_sel, mo):
+def _(STANZAS, gu, kept, lang_sel, mo):
+    _refs = [s["ref"] for s in STANZAS]
     stanza_selector = mo.ui.dropdown(
-        options=[s["ref"] for s in STANZAS],
-        value=STANZAS[0]["ref"],
+        options=_refs,
+        value=kept["stanza"] if kept["stanza"] in _refs else _refs[0],
         label=gu.ui_label('stanza_label', lang_sel.value),
+        on_change=lambda ref: kept.update(stanza=ref),
     )
     return (stanza_selector,)
 

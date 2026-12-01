@@ -12,10 +12,11 @@ Rules:
   3. Odyssey (a notebook that calls interactive_text):
      a. no cell that shows output stands between the title cell (it calls magnify_image) and the poem heading cell ('poem_section_heading'), so no explanation precedes the widget;
      b. the poem heading cell, the widget cell and the exercises heading cell ('exercises_section_heading') stand in this order, and the materials cell stands after the exercises heading;
-     c. no cell that shows output stands between the top bar cell (it calls eee_topbar) and the language picker cell (the string 'eee-lang-picker'): the picker is a row under the top bar.
+  4. An Odyssey lesson, and every notebook with a language picker cell (it calls language_picker, or holds the string 'eee-lang-picker'): no cell that shows output stands
+     between the top bar cell (it calls eee_topbar) and the picker cell: the picker is a row under the top bar.
 
-Scope: Odyssey notebook*.py below ancient_greek/odyssey/2026_*; Palaestra notebook.py below ancient_greek/palaestra; Kapodistrias notebook.<date>.py (the per-language
-files notebook_<lang>.<date>.py of that course are dead and are not read).
+Scope: Odyssey notebook*.py below ancient_greek/odyssey/2026_*; Palaestra notebook.py below ancient_greek/palaestra; Kapodistrias and Zorba notebook.<date>.py,
+Kavafis notebook.<number>.py (the per-language files notebook_<lang>.<date>.py of Kapodistrias are dead and are not read); chapter_NN_notebook.py of ellinika_b.
 
 Usage:
     python3 tools/check-lesson-order.py                                  # every notebook in the scope
@@ -37,6 +38,9 @@ SCOPE = (
     ("ancient_greek/odyssey", re.compile(r"^2026_\d\d_\d\d$"), re.compile(r"^notebook.*\.py$")),
     ("ancient_greek/palaestra", re.compile(r".*"), re.compile(r"^notebook\.py$")),
     ("modern_greek/b1greeklanguageandculture/kapodistrias", re.compile(r"^\d\d_\d\d_\d\d$"), re.compile(r"^notebook\.\d\d_\d\d_\d\d\.py$")),
+    ("modern_greek/b1greeklanguageandculture/zorba", re.compile(r"^\d\d_\d\d_\d\d$"), re.compile(r"^notebook\.\d\d_\d\d_\d\d\.py$")),
+    ("modern_greek/b1greeklanguageandculture/kavafis_ithaki", re.compile(r"^\d+$"), re.compile(r"^notebook\.\d+\.py$")),
+    ("modern_greek/ellinika_b", re.compile(r"^chapter_\d\d$"), re.compile(r"^chapter_\d\d_notebook\.py$")),
 )
 
 
@@ -76,13 +80,15 @@ def shown_between(nodes: "list[ast.AST]", first: int, last: int) -> "list[int]":
 
 
 def problems(path: pathlib.Path) -> "tuple[bool, list[str]]":
-    """(has a materials cell, a widget or a Slides link, the problems found)."""
+    """(has a materials cell, a widget, a Slides link or a language picker, the problems found)."""
     nodes = cells(path)
     found: "list[str]" = []
     mat = find(nodes, lambda n: "lesson_materials_label" in strings(n) or any("Материалы занятия" in s for s in strings(n)))
     foot = find(nodes, lambda n: calls(n, "eee_footer"))
     slides = find(nodes, lambda n: any("docs.google.com/presentation" in s for s in strings(n)))
     widget = find(nodes, lambda n: calls(n, "interactive_text"))
+    top = find(nodes, lambda n: calls(n, "eee_topbar"))
+    pick = find(nodes, lambda n: calls(n, "language_picker") or any("eee-lang-picker" in s for s in strings(n)))
     if len(mat) > 1 or len(foot) > 1:
         found.append(f"{len(mat)} materials cells and {len(foot)} footer cells (one of each expected)")
         return True, found
@@ -99,10 +105,8 @@ def problems(path: pathlib.Path) -> "tuple[bool, list[str]]":
         poem = find(nodes, lambda n: "poem_section_heading" in strings(n))
         exer = find(nodes, lambda n: "exercises_section_heading" in strings(n))
         title = find(nodes, lambda n: calls(n, "magnify_image"))[:1]  # the first cell with an image is the title cell; a note may show an image too
-        top = find(nodes, lambda n: calls(n, "eee_topbar"))
-        pick = find(nodes, lambda n: any("eee-lang-picker" in s for s in strings(n)))
-        if len(poem) != 1 or len(exer) != 1 or len(title) != 1 or len(top) != 1 or len(widget) != 1 or len(pick) != 1:
-            found.append(f"markers not unique: poem heading {len(poem)}, exercises heading {len(exer)}, title {len(title)}, top bar {len(top)}, widget {len(widget)}, picker {len(pick)}")
+        if len(poem) != 1 or len(exer) != 1 or len(title) != 1 or len(widget) != 1:
+            found.append(f"markers not unique: poem heading {len(poem)}, exercises heading {len(exer)}, title {len(title)}, widget {len(widget)}")
         else:
             if title[0] > poem[0]:
                 found.append("the poem heading stands before the title")
@@ -112,15 +116,18 @@ def problems(path: pathlib.Path) -> "tuple[bool, list[str]]":
                 found.append(f"the poem heading (line {nodes[poem[0]].lineno}), the widget (line {nodes[widget[0]].lineno}) and the exercises heading (line {nodes[exer[0]].lineno}) are not in this order")
             if mat and mat[0] < exer[0]:
                 found.append(f"the materials cell (line {nodes[mat[0]].lineno}) stands before the exercises heading (line {nodes[exer[0]].lineno})")
-            gap = shown_between(nodes, top[0], pick[0])
-            if top[0] > pick[0] or gap:
-                found.append(f"the language picker (line {nodes[pick[0]].lineno}) does not follow the top bar (line {nodes[top[0]].lineno}) directly")
-    return bool(mat or widget or slides), found
+    if widget or pick:
+        if len(top) != 1 or len(pick) != 1:
+            found.append(f"markers not unique: top bar {len(top)}, picker {len(pick)}")
+        elif top[0] > pick[0] or shown_between(nodes, top[0], pick[0]):
+            found.append(f"the language picker (line {nodes[pick[0]].lineno}) does not follow the top bar (line {nodes[top[0]].lineno}) directly")
+    return bool(mat or widget or slides or pick), found
 
 
 CELLS = {      # a made-up lesson: one cell per role, each cell shows output
     "topbar": "eee_topbar(mo)",
     "picker": 'mo.Html("<div class=\\"eee-lang-picker\\"></div>")',
+    "helper": "language_picker(mo, lang_sel, bridge)",
     "title": "eee.magnify_image(mo, 'title.jpg')",
     "poem": "mo.md(gu.ui_label('poem_section_heading', 'ru'))",
     "widget": "eee.interactive_text(mo, lines=[])",
@@ -139,6 +146,10 @@ LESSONS = (    # (must it pass?, the cells in file order, what the lesson shows)
     (False, "topbar picker title note poem widget exercises exercise materials footer", "a note before the widget"),
     (False, "topbar picker title poem exercises widget exercise materials footer", "the widget after the exercises heading"),
     (False, "topbar title picker poem widget note exercises exercise materials footer", "the picker not under the top bar"),
+    (True, "topbar helper title poem widget note exercises exercise materials footer", "a good lesson that calls language_picker"),
+    (False, "topbar title helper poem widget note exercises exercise materials footer", "the language_picker call not under the top bar"),
+    (True, "topbar helper note exercise materials footer", "a lesson without a widget, the picker under the top bar"),
+    (False, "topbar note exercise helper", "a lesson without a widget, the picker cell last"),
     (False, "topbar picker title poem widget slides note exercises exercise materials footer", "a Slides link outside the materials cell"),
     (False, "topbar materials note exercise footer", "the materials under the title"),
 )
@@ -182,7 +193,7 @@ def main() -> None:
             print(f"FAIL {name}: {message}")
         failed += bool(found)
     if not checked:
-        print("cannot run: no notebook has a materials cell, a widget or a Slides link, so there is nothing to check", file=sys.stderr)
+        print("cannot run: no notebook has a materials cell, a widget, a Slides link or a language picker, so there is nothing to check", file=sys.stderr)
         sys.exit(2)
     print(f"{checked} notebook(s) checked, {failed} break the page order")
     sys.exit(1 if failed else 0)

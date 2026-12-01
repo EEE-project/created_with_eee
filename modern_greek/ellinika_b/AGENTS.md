@@ -94,7 +94,8 @@ Cell **file order = visual page order** in marimo (same rule as the Odyssey cour
 
 ```
 eee_topbar cell                              (topbar, always cell 1)
-# Title                                       (cell 2 — course/chapter heading + molab badge)
+language picker cell                          (cell 2 — the row under the top bar, language_picker)
+# Title                                       (cell 3 — course/chapter heading + molab badge)
 [Grammar cell(s), in the chapter's own topic order]
 # Useful phrases cell
 # Pronunciation cell
@@ -110,9 +111,9 @@ t_ui = gu2.ui_label
 # Modern Greek eee_project: backend setup
 ```
 
-**Chapter 2 violated this twice, both found by the user directly in the rendered page and fixed 2026-07-24/25 (bug-1385, bug-1391):** first the Tense-selector cell sat in a gap where "Test 2 heading" was missing entirely; separately, 4 settings-type cells (`Imports`, `t_ui`, `Language selector`, plus one Grammar cell) sat between the topbar and Title, pushing Title to position 6. Both fixed via `code_mode` `move_cell`/`create_cell`. **All 10 chapters now confirmed to put Title at position 2 and keep the full settings cluster at the end** — re-check with the disk-only script pattern in `check_top_order_all.py`-style regex extraction (no live session needed) before assuming a chapter is fine.
+**Chapter 2 violated this twice, both found by the user directly in the rendered page and fixed 2026-07-24/25 (bug-1385, bug-1391):** first the Tense-selector cell sat in a gap where "Test 2 heading" was missing entirely; separately, 4 settings-type cells (`Imports`, `t_ui`, `Language selector`, plus one Grammar cell) sat between the topbar and Title, pushing Title to position 6. Both fixed via `code_mode` `move_cell`/`create_cell`. **All 10 chapters were confirmed to put Title right after the top bar and to keep the full settings cluster at the end** (since 2026-11-30 the language picker cell stands between the two) — re-check with the disk-only script pattern in `check_top_order_all.py`-style regex extraction (no live session needed) before assuming a chapter is fine.
 
-**Known cosmetic label-wording variants — not bugs, don't "fix" them into false uniformity:** chapters 6/7 have `# Language selector` positioned *before* `t_ui = gu2.ui_label` instead of after (both still correctly in the end cluster, just swapped with each other — harmless, no dependency between them); chapters 8/9/11/12 label it `# Language selector — fixed-position overlay` instead of the plain `# Language selector` used in 1-4/6/7 (confirmed same position, just longer text); several chapters use `# Adj file upload`/`# Adj table` instead of `# Adjective file upload`/`# Adjective table`; 4 chapters use `# Mode selector — language-dependent` instead of plain `# Mode selector`. A structural check should normalize these wording differences before comparing chapters, the same way the Odyssey course's own landmark-sequence check does.
+**Known cosmetic label-wording variants — not bugs, don't "fix" them into false uniformity:** chapters 6/7 have `# Language selector` positioned *before* `t_ui = gu2.ui_label` instead of after (both still correctly in the end cluster, just swapped with each other — harmless, no dependency between them); several chapters use `# Adj file upload`/`# Adj table` instead of `# Adjective file upload`/`# Adjective table`; 4 chapters use `# Mode selector — language-dependent` instead of plain `# Mode selector`. A structural check should normalize these wording differences before comparing chapters, the same way the Odyssey course's own landmark-sequence check does.
 
 ## Editing an existing chapter
 
@@ -149,8 +150,15 @@ Every migration used the identical mechanical procedure: read every cell's actua
 _tense_options = gu2.tense_dropdown_options(lang=_lang)
 _default_tense = "present"  # whichever tense this chapter's own lesson focuses on
 _default_key = next((k for k, v in _tense_options.items() if v == _default_tense), next(iter(_tense_options)))
-tense_selector = mo.ui.dropdown(options=_tense_options, value=_default_key, label=t_ui("tense_label", _lang))
+tense_selector = mo.ui.dropdown(
+    options=_tense_options,
+    value=kept_label(_tense_options, "tense", _default_key),  # the kept tense on a new language
+    label=t_ui("tense_label", _lang),
+    on_change=keep("tense"),
+)
 ```
+
+The verb state cell reads `tense_selector` (`_ = tense_selector.value`), so a new tense starts a new round and an answer is never graded by another tense.
 
 **History, so the reasoning doesn't get lost:** chapter_04's migration first added a `_b1_tenses` allowlist (restoring the exact filter its own pre-migration code had, after the user asked for "subset of verb's forms, like in old form"). Investigating that request surfaced that chapters 6/7/8/9/11/12 each hardcoded a DIFFERENT pre-migration subset — chapter_06 aorist+present only, chapter_07 imperfect+present only, chapter_08 future+present only (each restricted to just the one new tense that chapter's grammar introduces), chapter_09/11 all 5 (cumulative review, but *defaulting* to their own focus tense — future_continuous and future respectively — via list order), chapter_12 4 tenses excluding future_continuous. On seeing this spread, the user reconsidered and explicitly rejected the "restrict the option set" approach in favor of "full set always, smart default only" — reasoning: a student should be able to review *any* known tense from the dropdown, not just the ones a restrictive per-chapter allowlist happens to permit. Chapter_04 was corrected the same day to drop `_b1_tenses` entirely (`_default_tense = "present"`, since chapter_04's own grammar focus is adjective morphology, not a tense) — **this is now the ONE canonical pattern used by all 10 chapters**, not a per-chapter judgment call: full unfiltered `gu2.tense_dropdown_options()`, only `_default_tense` varies (see the table in "Converting a chapter's test forms" above for each chapter's value). If a new chapter is ever added to this course, give it the full 5-tense dropdown too — never carry over a restricted option set from the old API, even if that chapter's own pre-migration code had one.
 
@@ -160,7 +168,7 @@ tense_selector = mo.ui.dropdown(options=_tense_options, value=_default_key, labe
   1. A creation-only cell (`indefinite_toggle_n = mo.ui.switch(...)`, no `mode_selector_n` dependency, nothing displayed) — a cell that both builds a `mo.ui.*` widget and reads other reactive state resets the widget to its construction-time default on every rerun of that cell (confirmed empirically), so keep this cell free of anything that changes when the mode toggle flips.
   2. A separate display-only cell: `indefinite_toggle_n if mode_selector_n.value == "article" else mo.md("")`.
   3. **A guard everywhere `indefinite_toggle_n.value` feeds the drill** (both the label-building cell and the drill cell itself): `_indef_n = indefinite_toggle_n.value and mode_selector_n.value == "article"`, then use `_indef_n`, never the bare toggle value. Reason: hiding cell 2's *display* doesn't reset the toggle's underlying value — a student can flip it on, switch back to simple mode (toggle now invisible but still `True` underneath, since cell 1 has no reason to rerun), and without this guard the drill would silently keep expecting indefinite-article slots that no field on screen asks for.
-  Both `mode_selector_n` and `indefinite_toggle_n`'s creation cells still reset on language switch, since both depend on `language_selector` for their labels — that's existing, accepted behavior (matches every other language-dependent widget in these notebooks), distinct from the mode-switch case above. See `eee-project/AGENTS.md`'s "Widget creation and conditional display belong in separate cells" for the general rule.
+  Both creation cells run again on a language switch, since their labels depend on `language_selector`; each widget then starts from the kept choice (`value=` from the lesson's `kept` dict, `on_change` records it — root `AGENTS.md`, "The choices on a language change"). That is distinct from the mode-switch case above. See `eee-project/AGENTS.md`'s "Widget creation and conditional display belong in separate cells" for the general rule.
 - No separate "Clear" button — the new mechanism's button row is Check/Prev/Next only (Prev is new: goes back to fix an earlier word, which the old test couldn't do at all).
 - `meaning_label=`: pass `t_ui("translation_label", lang).rstrip(":")`, not the raw string — `_paradigm_drill_form` appends its own colon; passing a label that already ends in `:` renders "Translation::" (double colon — actually shipped once during chapter_01's conversion, caught by a live Playwright check, not by reading the code).
 - Multi-branch display cells (e.g. verb's "no tense selected" / "no words" / "drill" three-way branch) need the `_output = ...` / bare-`_output` pattern, not `if/elif/else` with `mo.md(...)` calls directly in each branch — marimo only captures a cell's final *bare expression* as output, not an expression buried inside a statement branch. A single ternary (`A if cond else B`) is fine as-is (used for nouns' two-way branch); reach for `_output =` once there are three or more branches.

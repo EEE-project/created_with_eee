@@ -72,7 +72,7 @@ lemma	form	stanza_ref	translator	reflected
 κῆρυξ	κήρυχ'	IX.87–90	Жуковский	yes
 κῆρυξ	κήρυχ'	IX.87–90	Вересаев	yes
 ἅμα	ἅμ'	IX.87–90	Жуковский	yes
-ἅμα	ἅμ'	IX.87–90	Вересаев	no
+ἅμα	ἅμ'	IX.87–90	Вересаев	
 ὀπάζω	ὀπάσσας	IX.87–90	Жуковский	yes
 ὀπάζω	ὀπάσσας	IX.87–90	Вересаев	yes
 αἶψα	αἶψ'	IX.91–93	Жуковский	no
@@ -235,7 +235,7 @@ lemma	form	stanza_ref	translator	reflected
 τρίτατος	τρίτατον	IX.87–90	Murray	yes
 κῆρυξ	κήρυχ'	IX.87–90	Pope	yes
 κῆρυξ	κήρυχ'	IX.87–90	Murray	yes
-ἅμα	ἅμ'	IX.87–90	Pope	no
+ἅμα	ἅμ'	IX.87–90	Pope	
 ἅμα	ἅμ'	IX.87–90	Murray	yes
 ὀπάζω	ὀπάσσας	IX.87–90	Pope	yes
 ὀπάζω	ὀπάσσας	IX.87–90	Murray	yes

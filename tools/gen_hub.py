@@ -176,6 +176,16 @@ HUBS = {
     },
 }
 
+
+def start_page_error(notebook: Path) -> "str | None":
+    """Why export-notebooks.py and sync-pages-export.py must not take *notebook* (they clear its folder), or None."""
+    if notebook.is_absolute() or ".." in notebook.parts:
+        return f"{notebook}: give the path from the root of the repository"
+    if any(Path(cfg["out"]).is_relative_to(notebook.parent) for cfg in HUBS.values()):
+        return f"{notebook}: its folder holds a start page, with every lesson below it; build the start pages with `make gen-hub`"
+    return None
+
+
 # ═══════════════════════════════ CSS, copied from eee_project.notebook_utils (where it differs: CSS_COPIES) ══
 
 TOPBAR_CSS = """<style>
@@ -260,7 +270,7 @@ html { background: #fff; color-scheme: light; }
 body { margin: 0; font-family: Syne, sans-serif; }
 .eee-page { max-width: 640px; margin: 0 auto; padding: 0 16px 16px; }
 #lang-picker {
-  position: fixed; top: 56px; right: 12px; z-index: 1000;
+  width: max-content; margin: 6px 12px 0 auto;
   background: white; padding: 6px 10px; border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,.12); font-family: Syne, sans-serif; font-size: 13px;
 }

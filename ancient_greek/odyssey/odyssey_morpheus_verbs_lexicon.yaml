@@ -57,6 +57,11 @@
 # Machine-generated 2026-07-11 from the Odyssey course's own lesson
 # vocabulary TSVs via direct Perseids Morpheus API queries, cross-checked
 # against the full existing lexicon chain for genuine additive coverage.
+#
+# Cells that differ from Morpheus, on purpose (checked by hand 2026-11-30):
+#   - ἀχεύω has no PMP.NPM / PMP.VPM: Morpheus also reads ἀκαχήμενοι as a
+#     present participle, but LSJ (s.v. ἀχεύω) gives it as the perfect
+#     participle ἀκαχήμενος, "accent. as a pres." (Od. IX.62).
 
 βάλλω:
   forms:
@@ -206,8 +211,6 @@
     AMI.1P: ἀφυσσάμεθ'
 ἀχεύω:
   forms:
-    PMP.NPM: ἀκαχήμενοι
-    PMP.VPM: ἀκαχήμενοι
     XMP.NPM: ἀκαχήμενοι
     XMP.VPM: ἀκαχήμενοι
 ἄγω:
@@ -226,6 +229,7 @@
     IAI.3P: ἐλέαιρον
 ἐνέπω:
   forms:
+    AAS.1S: ἐνίσπω
     IAI.3S: ἔννεπε
     PAD.2S: ἔννεπε
 ἐπιβαίνω:
@@ -369,9 +373,6 @@
 ἱκνέομαι:
   forms:
     PAI.3S: ἵκει
-ἐννέπω:
-  forms:
-    AAS.1S: ἐνίσπω
 μετανίσσομαι:
   forms:
     IMI.3S: μετενίσσετο

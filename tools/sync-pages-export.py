@@ -40,6 +40,7 @@ import shutil
 import sys
 
 from _split_courses import COURSE_DIRS, course_map
+from gen_hub import start_page_error
 
 # Coarse membership check: is this course split off at all?
 SPLIT_COURSE_DIRS = list(COURSE_DIRS)
@@ -115,6 +116,8 @@ def main() -> None:
     parser.add_argument("notebooks", nargs="+", type=pathlib.Path,
                          help="Notebook source paths, relative to this repo's root (same as export-notebooks.py)")
     args = parser.parse_args()
+    if refused := list(filter(None, map(start_page_error, args.notebooks))):
+        parser.error("\n".join(refused))
 
     if not any([args.github_dir, args.gitlab_unified_dir, args.split_projects_dir]):
         parser.error("pass at least one of --github-dir / --gitlab-unified-dir / --split-projects-dir")

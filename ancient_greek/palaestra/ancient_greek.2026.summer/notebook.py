@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "marimo>=0.25.1",
-#     "eee-project>=1.27.0",
+#     "eee-project>=1.28.0",
 # ]
 # ///
 
@@ -31,6 +31,13 @@ def _(lang_sel, mo):
         "ru": "Αρχαία Ελληνικά", "el": "Αρχαία Ελληνικά", "en": "Ancient Greek",
     }, style="index", ga_config=cfg.ga_config(), same_window=True)
     return (cfg,)
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, mo):
+    from eee_project import language_picker
+    language_picker(mo, lang_sel)
+    return
 
 
 @app.cell(hide_code=True)
@@ -72,13 +79,6 @@ def _(mo):
         value="English",
         label="🌐",
     )
-    mo.Html(f"""
-    <div style="position:fixed;top:56px;right:12px;z-index:1000;
-                background:white;padding:6px 10px;border-radius:8px;
-                box-shadow:0 2px 8px rgba(0,0,0,.12);">
-      {lang_sel}
-    </div>
-    """)
     return (lang_sel,)
 
 

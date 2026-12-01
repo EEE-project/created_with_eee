@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "marimo>=0.25.1",
-#     "eee-project>=1.23.0",
+#     "eee-project>=1.30.0",
 #     "modern-greek-backend-eee>=1.0.0",
 #     "pandas==3.0.2",
 # ]
@@ -34,6 +34,13 @@ def _(language_selector, mo):
     }
     eee_topbar(mo, back_url=_cfg.index_url(), lang=language_selector.value, titles=_TITLES,
                page_titles=_cfg.page_titles(_TITLES, "26_06_26/"), ga_config=_cfg.ga_config(), same_window=True)
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_bridge, language_selector, mo):
+    from eee_project import language_picker
+    language_picker(mo, language_selector, lang_bridge)
     return
 
 
@@ -338,20 +345,46 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
+def _():
+    from eee_project import KeptChoices
+
+    # The choices on the page: a new language builds the widgets again from these. A write to `kept` starts no rerun.
+    kept = KeptChoices()
+    keep, kept_label, take_out = kept.keep, kept.label, kept.take_out
+    return keep, kept, kept_label, take_out
+
+
+@app.cell(hide_code=True)
 def _(RAW_BASE, file_upload_noun, gu, notebook_dir):
     df_noun = gu.load_vocab_table("nouns.tsv", nb_dir=notebook_dir, remote_base=RAW_BASE, ru_variant=True, language='ru', file_upload=file_upload_noun)
     return (df_noun,)
 
 
 @app.cell(hide_code=True)
-def _(df_noun, gu, language_selector, mo, t_ui, tbl_sel_n):
+def _(df_noun, gu, tbl_sel_n):
+    # No language here: a new language must not build the table again, or the ticks are lost
     table_noun = gu.vocab_table(df_noun, select_state=tbl_sel_n)
-    mo.vstack([mo.md(t_ui("select_nouns", language_selector.value)), table_noun])
     return (table_noun,)
 
 
 @app.cell(hide_code=True)
-def _(eee, gu, mo, random, session_total_n, set_session_total_n, table_noun):
+def _(language_selector, mo, t_ui, table_noun):
+    mo.vstack([mo.md(t_ui("select_nouns", language_selector.value)), table_noun])
+    return
+
+
+@app.cell(hide_code=True)
+def _(
+    eee,
+    gu,
+    language_selector,
+    mo,
+    random,
+    session_total_n,
+    set_session_total_n,
+    table_noun,
+):
+    _ = language_selector.value  # a new language starts the round again: the ticked words, empty fields
     words_noun = gu.get_words(table_noun)
     words4test_noun, set_words4test_noun = mo.state(words_noun.copy() if words_noun else [])
     if words_noun and len(words_noun) > session_total_n():
@@ -393,18 +426,18 @@ def _(eee, gu, mo, random, session_total_n, set_session_total_n, table_noun):
 
 
 @app.cell(hide_code=True)
-def _(clear_count_n, current_noun, gu):
+def _(clear_count_n, current_noun, gu, language_selector):
     clear_count_n()
     _nc = current_noun()
-    noun_word, noun_trans, noun_form = gu.create_noun_test_ui([_nc] if _nc else [], mode='simple')
+    noun_word, noun_trans, noun_form = gu.create_noun_test_ui([_nc] if _nc else [], mode='simple', lang=language_selector.value)
     return noun_form, noun_trans, noun_word
 
 
 @app.cell(hide_code=True)
-def _(clear_count_n, current_noun, gu):
+def _(clear_count_n, current_noun, gu, language_selector):
     clear_count_n()
     _acn = current_noun()
-    art_noun_word, art_noun_trans, art_noun_form = gu.create_noun_test_ui([_acn] if _acn else [], mode='article')
+    art_noun_word, art_noun_trans, art_noun_form = gu.create_noun_test_ui([_acn] if _acn else [], mode='article', lang=language_selector.value)
     return art_noun_form, art_noun_trans, art_noun_word
 
 
@@ -454,7 +487,7 @@ def _(
     if words4test_noun() and noun_word:
         _cs = captured_simple()
         if _cs and getattr(_cs, 'test_word', None) == noun_word:
-            _, _msg = gu.check_noun_test(noun_word, _cs, mode='simple')
+            _, _msg = gu.check_noun_test(noun_word, _cs, mode='simple', lang=_lang)
             if _msg:
                 _feedback = mo.md(_msg)
         _view = mo.vstack([
@@ -491,7 +524,7 @@ def _(
     if words4test_noun() and art_noun_word:
         _ca = captured_article()
         if _ca and getattr(_ca, 'test_word', None) == art_noun_word:
-            _, _msg_a = gu.check_noun_test(art_noun_word, _ca, mode='article')
+            _, _msg_a = gu.check_noun_test(art_noun_word, _ca, mode='article', lang=_lang)
             if _msg_a:
                 _feedback_a = mo.md(_msg_a)
         _view_art = mo.vstack([
@@ -539,9 +572,9 @@ def _(
     if words4test_noun() and _cn and (_cs or _ca):
         _passed = False
         if _cs and getattr(_cs, 'test_word', None) == _cn['Word']:
-            _passed, _ = gu.check_noun_test(_cn['Word'], _cs, mode='simple')
+            _passed, _ = gu.check_noun_test(_cn['Word'], _cs, mode='simple', lang=_lang)
         if not _passed and _ca and getattr(_ca, 'test_word', None) == _cn['Word']:
-            _passed, _ = gu.check_noun_test(_cn['Word'], _ca, mode='article')
+            _passed, _ = gu.check_noun_test(_cn['Word'], _ca, mode='article', lang=_lang)
         if _passed:
             _new = [w for w in words4test_noun() if w['Word'] != _cn['Word']]
             set_words4test_noun(_new)
@@ -648,25 +681,56 @@ def _(RAW_BASE, file_upload_verb, gu, notebook_dir):
 
 
 @app.cell(hide_code=True)
-def _(df_verb, gu, language_selector, mo, t_ui, tbl_sel_v):
+def _(df_verb, gu, tbl_sel_v):
+    # No language here: a new language must not build the table again, or the ticks are lost
     table_verb = gu.vocab_table(df_verb, select_state=tbl_sel_v)
-    mo.vstack([mo.md(t_ui("select_verbs", language_selector.value)), table_verb])
     return (table_verb,)
 
 
 @app.cell(hide_code=True)
-def _(gu, language_selector, mo, t_ui):
+def _(language_selector, mo, t_ui, table_verb):
+    mo.vstack([mo.md(t_ui("select_verbs", language_selector.value)), table_verb])
+    return
+
+
+@app.cell(hide_code=True)
+def _(gu, keep, kept_label, language_selector, mo, t_ui):
     _lang = language_selector.value
     _b1_tenses = ['present', 'past_continuous', 'aorist', 'future', 'future_continuous']
     _opts = {label: key for label, key in gu.tense_dropdown_options(_lang).items() if key in _b1_tenses}
     _default = next(label for label, key in gu.tense_dropdown_options(_lang).items() if key == 'present')
-    tense_selector = mo.ui.dropdown(options=_opts, value=_default, label=t_ui("tense_label", _lang))
+    tense_selector = mo.ui.dropdown(
+        options=_opts,
+        value=kept_label(_opts, "tense", _default),
+        label=t_ui("tense_label", _lang),
+        on_change=keep("tense"),
+    )
     tense_selector
     return (tense_selector,)
 
 
 @app.cell(hide_code=True)
-def _(eee, gu, mo, random, session_total_v, set_session_total_v, table_verb):
+def _(df_verb, gu, kept, set_session_total_v, set_tbl_sel_v, table_verb, tense_selector):
+    # A new tense starts a new verb round: the words that pass and Skip took out come back
+    _rows = kept.rows_for_new_tense(df_verb, tense_selector.value, gu.get_words(table_verb))
+    if _rows is not None:
+        set_session_total_v(len(_rows))
+        set_tbl_sel_v(_rows)
+    return
+
+
+@app.cell(hide_code=True)
+def _(
+    eee,
+    gu,
+    language_selector,
+    mo,
+    random,
+    session_total_v,
+    set_session_total_v,
+    table_verb,
+):
+    _ = language_selector.value  # a new language starts the round again: the ticked words, empty fields
     words_verb = gu.get_words(table_verb)
     words4test_verb, set_words4test_verb = mo.state(words_verb.copy() if words_verb else [])
     if words_verb and len(words_verb) > session_total_v():
@@ -706,12 +770,20 @@ def _(eee, gu, mo, random, session_total_v, set_session_total_v, table_verb):
 
 
 @app.cell(hide_code=True)
-def _(clear_count_v, cv_verb, gu, tense_selector, words4test_verb, words_verb):
+def _(
+    clear_count_v,
+    cv_verb,
+    gu,
+    language_selector,
+    tense_selector,
+    words4test_verb,
+    words_verb,
+):
     clear_count_v()
     _cv = cv_verb()
     _tense_key = tense_selector.value
     _ui_label = gu.TENSE_LABELS[_tense_key]['greek'] if _tense_key else "—"
-    verb_fields, _ = gu.create_verb_test_ui(_ui_label, words_verb, words4test_verb(), _cv, _tense_key)
+    verb_fields, _ = gu.create_verb_test_ui(_ui_label, words_verb, words4test_verb(), _cv, _tense_key, lang=language_selector.value)
     return (verb_fields,)
 
 
@@ -759,7 +831,7 @@ def _(
         _feedback_v = mo.md("")
         _c = captured_verb()
         if _cv and _c and getattr(_c, 'verb_word', None) == _cv['Word'] and getattr(_c, 'tense', None) == tense_selector.value:
-            _, _msg = gu.check_verb_test(_cv['Word'], _c, tense_selector.value)
+            _, _msg = gu.check_verb_test(_cv['Word'], _c, tense_selector.value, lang=_lang)
             _feedback_v = mo.md(_msg)
         _tense_key = tense_selector.value
         _label = gu.TENSE_LABELS.get(_tense_key, {}).get('label', {}).get(_lang, _tense_key)
@@ -792,6 +864,7 @@ def _(
     set_verb_msg,
     set_words4test_verb,
     t_ui,
+    take_out,
     tense_selector,
     words4test_verb,
 ):
@@ -800,9 +873,10 @@ def _(
     _c = captured_verb()
     _cv = cv_verb()
     if _cv and _tense_key and _c and getattr(_c, 'verb_word', None) == _cv['Word'] and getattr(_c, 'tense', None) == _tense_key:
-        _ok, _ = gu.check_verb_test(_cv['Word'], _c, _tense_key)
+        _ok, _ = gu.check_verb_test(_cv['Word'], _c, _tense_key, lang=_lang)
         if _ok:
             _new = [w for w in words4test_verb() if w['Word'] != _cv['Word']]
+            take_out(words4test_verb(), _cv['Word'])
             set_words4test_verb(_new)
             if df_verb is not None:
                 _rem = {w['Word'] for w in _new}
@@ -844,6 +918,7 @@ def _(
     set_words4test_verb,
     skip_button_v,
     skip_count_v,
+    take_out,
     words4test_verb,
 ):
     if (skip_button_v.value or 0) > skip_count_v():
@@ -851,6 +926,8 @@ def _(
         set_captured_verb(None)
         _cv = cv_verb()
         _new = [w for w in words4test_verb() if not _cv or w['Word'] != _cv['Word']]
+        if _cv:
+            take_out(words4test_verb(), _cv['Word'])
         set_words4test_verb(_new)
         if df_verb is not None:
             _rem = {w['Word'] for w in _new}
@@ -894,14 +971,20 @@ def _(RAW_BASE, file_upload_adj, gu, notebook_dir):
 
 
 @app.cell(hide_code=True)
-def _(df_adj, gu, language_selector, mo, t_ui, tbl_sel_a):
+def _(df_adj, gu, tbl_sel_a):
+    # No language here: a new language must not build the table again, or the ticks are lost
     table_adj = gu.vocab_table(df_adj, select_state=tbl_sel_a)
-    mo.vstack([mo.md(t_ui("select_adjs", language_selector.value)), table_adj])
     return (table_adj,)
 
 
 @app.cell(hide_code=True)
-def _(language_selector, mo, t_ui):
+def _(language_selector, mo, t_ui, table_adj):
+    mo.vstack([mo.md(t_ui("select_adjs", language_selector.value)), table_adj])
+    return
+
+
+@app.cell(hide_code=True)
+def _(keep, kept_label, language_selector, mo, t_ui):
     _lang = language_selector.value
     if _lang == "ru":
         _opts = {
@@ -921,13 +1004,28 @@ def _(language_selector, mo, t_ui):
             "Full: all genders, numbers and cases (18 fields)": "complex",
         }
         _default_mode = "Simple: 3 genders × 2 numbers (6 fields)"
-    mode_selector = mo.ui.radio(options=_opts, value=_default_mode, label=t_ui("mode_label", _lang))
+    mode_selector = mo.ui.radio(
+        options=_opts,
+        value=kept_label(_opts, "mode_adj", _default_mode),
+        label=t_ui("mode_label", _lang),
+        on_change=keep("mode_adj"),
+    )
     mo.md(f"{mode_selector}")
     return (mode_selector,)
 
 
 @app.cell(hide_code=True)
-def _(eee, gu, mo, random, session_total_a, set_session_total_a, table_adj):
+def _(
+    eee,
+    gu,
+    language_selector,
+    mo,
+    random,
+    session_total_a,
+    set_session_total_a,
+    table_adj,
+):
+    _ = language_selector.value  # a new language starts the round again: the ticked words, empty fields
     adj_words = gu.get_words(table_adj)
     words4test_adj, set_words4test_adj = mo.state(adj_words.copy() if adj_words else [])
     if adj_words and len(adj_words) > session_total_a():
@@ -966,10 +1064,10 @@ def _(eee, gu, mo, random, session_total_a, set_session_total_a, table_adj):
 
 
 @app.cell(hide_code=True)
-def _(adj_cv, clear_count_a, gu, mode_selector):
+def _(adj_cv, clear_count_a, gu, language_selector, mode_selector):
     clear_count_a()
     _acv = adj_cv()
-    adj_form, _ = gu.create_adjective_test_ui([] if not _acv else [_acv], [], _acv, mode=mode_selector.value)
+    adj_form, _ = gu.create_adjective_test_ui([] if not _acv else [_acv], [], _acv, mode=mode_selector.value, lang=language_selector.value)
     return (adj_form,)
 
 
@@ -1008,7 +1106,7 @@ def _(
         _feedback_a = mo.md("")
         _c = captured_adj()
         if _c and getattr(_c, 'adj_word', None) == _adj['Word']:
-            _, _msg = gu.check_adjective_test(_adj['Word'], _c, mode=mode_selector.value)
+            _, _msg = gu.check_adjective_test(_adj['Word'], _c, mode=mode_selector.value, lang=_lang)
             if _msg:
                 _feedback_a = mo.md(_msg)
         _view_adj = mo.vstack([
@@ -1051,7 +1149,7 @@ def _(
     _adj = adj_cv()
     _c = captured_adj()
     if words4test_adj() and _adj and _c and getattr(_c, 'adj_word', None) == _adj['Word']:
-        adj_ok, _ = gu.check_adjective_test(_adj['Word'], _c)
+        adj_ok, _ = gu.check_adjective_test(_adj['Word'], _c, lang=_lang)
         if adj_ok:
             _new = [w for w in words4test_adj() if w['Word'] != _adj['Word']]
             set_words4test_adj(_new)
@@ -1199,28 +1297,14 @@ def _():
 def _(mo):
     from eee_project import language_bridge
     lang_bridge = language_bridge(mo)
-    lang_bridge
     return (lang_bridge,)
 
 
 @app.cell(hide_code=True)
 def _(lang_bridge, mo):
-    # Fixed-position language selector overlay
     from eee_project import language_selector as _language_selector
     language_selector = _language_selector(mo, lang_bridge, default="el")
-    mo.Html(f"""
-    <div style="position: fixed; top: 60px; right: 10px; z-index: 1000; background: white; padding: 8px 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
-        {language_selector}
-    </div>
-    """)
     return (language_selector,)
-
-
-@app.cell(hide_code=True)
-def _(lang_bridge, language_selector):
-    from eee_project import save_language_selection
-    save_language_selection(lang_bridge, language_selector)
-    return
 
 
 @app.cell(hide_code=True)

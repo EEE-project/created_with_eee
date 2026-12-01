@@ -27,6 +27,9 @@
 #
 # Machine-generated 2026-07-11 — see odyssey_morpheus_verbs_lexicon.yaml
 # header for methodology.
+#
+# ἀγαθός APM and NPM list the regular form beside ἀρείους: a forms: cell
+# replaces what the other lexicons generate for that cell.
 
 αἰνόμορος:
   forms:
@@ -218,7 +221,12 @@
     VSF: χθαμαλή
 ἀγαθός:
   forms:
-    APM: ἀρείους
+    APM:
+    - ἀγαθούς
+    - ἀρείους
+    NPM:
+    - ἀγαθοί
+    - ἀρείους
     VSF: ἀγαθή
 ἀλλοδαπός:
   forms:

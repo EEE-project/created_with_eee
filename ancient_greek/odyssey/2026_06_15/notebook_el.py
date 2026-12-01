@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "marimo>=0.25.1",
-#     "eee-project>=1.26.0",
+#     "eee-project>=1.29.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 #     "unimorph-backend-eee>=1.0.3",
 #     "modern-greek-backend-eee>=1.0.0",
@@ -35,15 +35,8 @@ def _(lang_sel, mo):
 
 @app.cell(hide_code=True)
 def _(bridge, lang_sel, mo):
-    from eee_project import save_language_selection
-    save_language_selection(bridge, lang_sel)
-    mo.Html(f"""
-    <div class="eee-lang-picker" style="width:max-content;margin:6px 12px 0 auto;
-                background:white;padding:6px 10px;border-radius:8px;
-                box-shadow:0 2px 8px rgba(0,0,0,.12);">
-      {lang_sel}{bridge}
-    </div>
-    """)
+    from eee_project import language_picker
+    language_picker(mo, lang_sel, bridge)
     return
 
 
@@ -97,10 +90,17 @@ def _(TRANS_DESC: dict, eee, gu, lang_sel, mo, trans_selector):
 
 
 @app.cell(hide_code=True)
-def _(cfg, gu, lang_sel, mo):
+def _():
+    # The choices on the page: a new language builds the widgets again from these. A plain dict, so a write starts no rerun.
+    kept = {"ictus": True, "homer": True, "stanza": None, "direction": "grc_to_tr", "text": {}, "gloss": {}}
+    return (kept,)
+
+
+@app.cell(hide_code=True)
+def _(cfg, gu, kept, lang_sel, mo):
     from pathlib import Path as _P
-    SHOW_ICTUS = mo.ui.switch(value=True)
-    SHOW_HOMER = mo.ui.switch(value=True)
+    SHOW_ICTUS = mo.ui.switch(value=kept["ictus"], on_change=lambda value: kept.update(ictus=value))
+    SHOW_HOMER = mo.ui.switch(value=kept["homer"], on_change=lambda value: kept.update(homer=value))
 
     # Shared across all 6 lessons. Fetched via ensure_file, not a bare local
     # read: molab only bundles files that live in the notebook's own directory,
@@ -131,6 +131,7 @@ def _(
     SHOW_ICTUS,
     STANZAS,
     eee,
+    kept,
     mo,
     stanza_selector,
     trans_selector,
@@ -150,6 +151,7 @@ def _(
         wrap=True,
         translation=None if _tr is None else _stanza["translations"].get(_tr, "—").split("\n"),
         notes=_stanza.get("margin_glosses", {}).get(_tr, {}),
+        keep=kept["text"],  # the clicked word stays on a new language or translator
     )
 
     mo.vstack([
@@ -160,10 +162,10 @@ def _(
 
 
 @app.cell(hide_code=True)
-def _(QUIZ_WORDS_RAW, build_period_tables, gu, lang_sel, text_widget):
+def _(QUIZ_WORDS_RAW, build_period_tables, gu, kept, lang_sel, text_widget):
     # Builds the panel and its period dropdown; shows nothing (the sheet cell below does).
     period_tables, period_selector, gloss_panel = gu.render_gloss_selector(
-        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value,
+        QUIZ_WORDS_RAW, text_widget.widget.selected_word, build_period_tables, lang=lang_sel.value, keep=kept["gloss"],
     )
     return gloss_panel, period_selector, period_tables
 
@@ -200,9 +202,12 @@ def _(eee, lang_sel, mo):
     **Ὀδυσσεύς** ← **ὀδύσσομαι** — οργίζομαι, μισώ
 
     > *πολλοῖσιν γὰρ ἐγώ γε ὀδυσσάμενος* (Οδ. XIX.407)
-    > «γιατί με πολλούς έχω οργιστεί (κι εκείνοι μ' εμένα)»
+    > «γιατί με πολλούς έχω οργιστεί» (κι εκείνοι μ' εμένα)
 
-    Το όνομα σημαίνει «αυτός που προκαλεί / υφίσταται πόνο». Ο Όμηρος το χρησιμοποιεί ως ετυμολογικό σύμβολο της μοίρας του ήρωα.
+    Στο ποίημα το όνομα το εξηγεί ο Αυτόλυκος, ο παππούς του Οδυσσέα: δίνει στον εγγονό του αυτό το όνομα επειδή έρχεται,
+    όπως λέει, οργισμένος με πολλούς (ο Ευστάθιος καταλαβαίνει τα λόγια αλλιώς: «μισητός σε πολλούς»). Με τον Οδυσσέα
+    οργίζονται και οι θεοί (I.62, V.340). Πρόκειται για την εξήγηση του ίδιου του ποιήματος, σύμβολο της μοίρας του ήρωα, όχι για
+    την αποδεδειγμένη προέλευση της λέξης.
 
     Το [«Μέγα Ἐτυμολογικόν»](https://el.wikipedia.org/wiki/Μέγα_Ετυμολογικόν)
     — το μεγαλύτερο βυζαντινό λεξικό, συνταγμένο από άγνωστο συγγραφέα στο
@@ -210,7 +215,8 @@ def _(eee, lang_sel, mo):
     όχι πάντα ακριβείς, διέσωσε πολλά αποσπάσματα αρχαίων κειμένων που
     διαφορετικά θα είχαν χαθεί
     ([έκδοση F. Sylburg, 1816 ↗](https://archive.org/details/etymologikontome00etymuoft)),
-    εξηγεί το όνομα διαφορετικά — συνδέοντάς το με το **ὁδός** «δρόμος»:
+    εξηγεί το όνομα διαφορετικά — συνδέοντάς το με το **ὁδός** «δρόμος». Η ιστορία είναι παλαιότερη από το λεξικό: τα σχόλια στην
+    «Οδύσσεια» (βιβλίο I) και ο Ευστάθιος (στο υπόμνημά του, βιβλίο XIX) την παραδίδουν από τον Σιληνό τον Χίο («Μυθικές ιστορίες», βιβλίο 2):
 
     > **κατὰ τὴν ὁδὸν ὗσεν ὁ Ζεύς**
     > «στον δρόμο έβρεξε ο Δίας»
@@ -272,7 +278,7 @@ def _(eee, lang_sel, mo):
     **ἐνοσίχθων** («αυτός που σείει τη γη») — πάγιο επίθετο του Ποσειδώνα:
     *ἐνοσι-* «σεισμός» + *χθών* «γη».
 
-    Από την ίδια ρίζα σχηματίζεται και το επίθετο του όρους Νήριτον στην
+    Με το ίδιο πρώτο συνθετικό σχηματίζεται και το επίθετο του όρους Νήριτον στην
     Ιθάκη — **εἰνοσίφυλλος** («αυτό που σείει τα φύλλα», *ἐνοσι-* + *φύλλον*
     «φύλλο»). Απαντά και στο κείμενό μας (IX.21–22):
 
@@ -360,7 +366,8 @@ def _(lang_sel, mo):
 
     - **ἐνίσπω** — τύπος υποτακτικής αορίστου, 1ο πρόσωπο ενικού, του ἐνέπω
       (όχι ενεστώτας, παρά την κατάληξη **-ω**)
-    - **οὐρανὸν** — η κατάληξη **-ν** είναι χαρακτηριστική της αιτιατικής ενικού
+    - **οὐρανὸν** — εδώ το τελικό **-ν** είναι η κατάληξη της αιτιατικής ενικού
+    (δεν είναι κάθε τελικό -ν κατάληξη: υπάρχει και το ευφωνικό (εφελκυστικό) ν, όπως στο **νεφέεσσιν** «με σύννεφα»)
     - **νῆσος** – **νῆσοι** — νησί–νησιά, ονομαστική ενικού και πληθυντικού
     - **αὐτός** – **αὐτή** — ο ίδιος–η ίδια, αρσενικό και θηλυκό γένος (συχνά
       δηλώνονται με τις καταλήξεις **-ος** και **-η**)
@@ -452,16 +459,17 @@ def _(gu, lang_sel, mo):
 
 
 @app.cell(hide_code=True)
-def _(gu, lang_sel, mo):
+def _(gu, kept, lang_sel, mo):
     _DIRECTION_OPTS = {
         gu.ui_label('stanza_match_toggle_grc_to_tr', lang_sel.value): "grc_to_tr",
         gu.ui_label('stanza_match_toggle_tr_to_grc', lang_sel.value): "tr_to_grc",
     }
     sm_direction = mo.ui.radio(
         options=_DIRECTION_OPTS,
-        value=list(_DIRECTION_OPTS.keys())[0],
+        value=next(k for k, v in _DIRECTION_OPTS.items() if v == kept["direction"]),
         label=gu.ui_label('stanza_match_direction_label', lang_sel.value),
         inline=True,
+        on_change=lambda value: kept.update(direction=value),
     )
     sm_direction
     return (sm_direction,)
@@ -771,11 +779,13 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(STANZAS, gu, lang_sel, mo):
+def _(STANZAS, gu, kept, lang_sel, mo):
+    _refs = [s["ref"] for s in STANZAS]
     stanza_selector = mo.ui.dropdown(
-        options=[s["ref"] for s in STANZAS],
-        value=STANZAS[0]["ref"],
+        options=_refs,
+        value=kept["stanza"] if kept["stanza"] in _refs else _refs[0],
         label=gu.ui_label('stanza_label', lang_sel.value),
+        on_change=lambda ref: kept.update(stanza=ref),
     )
     return (stanza_selector,)
 

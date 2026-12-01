@@ -19,6 +19,12 @@
 #
 # Machine-generated 2026-07-11 — see odyssey_morpheus_verbs_lexicon.yaml
 # header for methodology.
+#
+# Cells that differ from Morpheus, on purpose (checked by hand 2026-11-30):
+#   - ῥηγμίν DSF: Morpheus reads ῥηγμῖνι as masculine only; LSJ gives ἡ, and
+#     Od. XII.214 has ῥηγμῖνα βαθεῖαν.
+#   - πόσις has no ASF: Morpheus also reads πόσιν as feminine, but that is
+#     πόσις "drink"; the course word is πόσις "husband" (masculine).
 
 αἶσα:
   forms:
@@ -150,7 +156,6 @@
     GSF: πόλιος
 πόσις:
   forms:
-    ASF: πόσιν
     ASM: πόσιν
 πότνια:
   forms:
@@ -319,7 +324,7 @@
     ASF: χέρσον
 ῥηγμίν:
   forms:
-    DSM: ῥηγμῖνι
+    DSF: ῥηγμῖνι
 
 # 2026_07_13 gap-mining pass (2026-07-27) -- same methodology as the
 # 2026_07_20 pass above. Skipped as documented non-fixes, not oversights:

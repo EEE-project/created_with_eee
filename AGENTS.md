@@ -42,7 +42,7 @@ A lesson page shows its blocks in this order (the maintainer's rule, 2026-11-09)
 A link that belongs to one exercise (an answer key or a homework PDF in Palaestra) stays with that exercise. In a Kapodistrias lesson the intro sentence names the presentation as plain text, and a closing cell before the footer
 holds the link. A hosted copy of a presentation in another course (Zorba, Kavafis Ithaki) goes into a closing cell of the same kind when the maintainer gives its URL.
 
-The language picker is a row, not a floating box (the maintainer's choice, 2026-11-09). Its cell stands directly under the top bar, and its block is in the page flow, right aligned, at every width. A fixed box covered text on a phone
+The language picker is a row, not a floating box (the maintainer's choice, 2026-11-09). Its cell stands directly under the top bar, and its block is in the page flow, right aligned, at every width; every lesson and index notebook builds it with `language_picker(mo, lang_sel, bridge)` (`eee-project` 1.28.0), which also saves the selection (an index notebook passes no bridge); `tools/gen_hub.py` styles the picker of the static index pages the same way. A fixed box covered text on a phone
 and, in a local run of `2026_06_22`, in 2 of 7 scroll steps at 700 and at 830 px and in 1 of 6 at 1280 px; a box with `position: absolute` would sit at the page bottom, because the output wrapper of a cell is positioned
 (measured on 2026-11-09 with `marimo run`).
 
@@ -98,12 +98,11 @@ after adding or editing vocab TSVs, not just when a report comes in.
    just the TSV), don't silently guess a fix on language-learning content —
    propose a specific distinguishing translation with your reasoning and get
    the user's confirmation before applying.
-3. Watch for the case that *isn't* actually an error: genuine morphological
-   doublets of the same verb (e.g. `κοιτάζω`/`κοιτάω`, an -άζω/-άω pair) can
-   legitimately share one translation because they mean the same thing —
-   confirm via the chapter's own grammar tables (e.g. a future-tense
-   stem-formation list showing both as parallel, equally-valid forms) before
-   treating a shared translation as a bug.
+3. Genuine morphological doublets of one verb (e.g. `κοιτάζω`/`κοιτάω`, an
+   -άζω/-άω pair) are a collision too: a quiz cannot ask for one of them.
+   Keep the shared meaning and tell the forms apart in the translation, as in
+   `ellinika_b/chapter_08`: "to look at (the -άζω form)" / "to look at (the
+   -άω form)".
 
 When editing a TSV directly via Python (bypassing the Edit tool, which can
 fail to match old_string against Greek/Cyrillic text) rather than a targeted
@@ -140,10 +139,11 @@ redundant, harder-to-maintain pattern this replaced.
 ## Cross-page UI language persistence
 
 A lesson notebook's UI-language dropdown should use `eee_project`'s
-`language_bridge`/`language_selector`/`save_language_selection` trio, not a
-plain `mo.ui.dropdown` — see eee-project's own `docs/api-patterns.md` for the
-exact 3-cell wiring (bridge, selector, save — each needs its own cell so
-marimo's reactivity reruns them at the right time). It persists the choice to
+`language_bridge`, `language_selector` and `language_picker`, not a plain
+`mo.ui.dropdown` — see eee-project's own `docs/api-patterns.md` for the exact
+3-cell wiring (bridge and selector, which show nothing, and the picker cell
+directly under the top bar, which shows the row and saves the choice; each needs
+its own cell so marimo's reactivity reruns them at the right time). It persists the choice to
 the browser's `localStorage` under the key `"eee_lang"`, so navigating between
 pages keeps the same language selected instead of resetting to the notebook's
 hardcoded default.
@@ -161,10 +161,21 @@ Already wired (checked 2026-10-21): `ellinika_b`, `b1greeklanguageandculture`
 (kapodistrias, zorba, kavafis_ithaki) and all 8 Odyssey lessons. All 10
 Palaestra lessons still use a plain, non-persisted dropdown.
 
+## The choices on a language change
+
+A new UI language builds every widget whose label depends on it again, so a lesson keeps the reader's choices in a dict `kept`, made in a cell that reads no language (a write to it starts
+no rerun). Each widget takes its `value=` from `kept` and records its changes with `on_change`; the `interactive_text` and `render_gloss_selector` widgets of the Odyssey lessons get a dictionary of
+their own each (`keep=kept["text"]`, `keep=kept["gloss"]`; never one for both: `render_gloss_selector` empties its dictionary on a new word). The Modern Greek lessons keep the ticked words, not the
+row numbers (the `_ru` word lists have another order), the quiz and drill modes, the indefinite-article switch and the tense; the Odyssey lessons keep the stanza, the two text switches, the direction
+of the stanza-match exercise, the clicked word and the picked period. Not kept: the translator menus (each language has its own translators) and the progress of a drill (a new round starts). A Modern
+Greek lesson makes `kept` with `eee_project.KeptChoices` (`eee-project` 1.30.0 or newer; see «Choices kept over a change of language» in its `docs/api-patterns.md`) and writes no helper of its own. Copy the
+`kept` cell of `modern_greek/ellinika_b/chapter_09` or of an Odyssey lesson into a new lesson (the `eee` skill clones chapter 9, which has it). The 7 older Kapodistrias and Zorba lessons keep more:
+a drill round goes on with the words that are left. Their rules are in `modern_greek/b1greeklanguageandculture/AGENTS.md`.
+
 ## The word-in-translation test: 10 balanced questions, the same way in every notebook
 
 Every notebook with the «Слово в переводе» / translation-presence test (`gu.balance_presence_items`) draws exactly 10 items per session, half `yes` and half `no` where its answer key has enough `no`
-rows: one `SESSION_SIZE = 10` cell and `n=SESSION_SIZE` -- the Odyssey lessons' own mechanism, since 2026-10-06 also in the four Kavafis lessons (the user: "in all nbs this test must show only 10 balanced
+rows: one `SESSION_SIZE = 10` cell and `n=SESSION_SIZE, by_translator=True` (checked by `make check-presence-balance`) -- the Odyssey lessons' own mechanism, since 2026-10-06 also in the four Kavafis lessons (the user: "in all nbs this test must show only 10 balanced
 questions -- do it by the same way in all nbs"). No question-count dropdown and no `n=None` (every item of the pool: up to 95 questions in Kavafis lesson 4). A language whose key has fewer than 5 `no` rows
 gives a shorter balanced session (as of 2026-10-26: Greek mode of Odyssey 2026_07_13 asks 8; as of 2026-10-06: English mode of Kavafis lesson 2 asks 6): add `no` judgments to the key rather than
 unbalance the session. How the keys are judged (word level, one regex per meaning) is in `modern_greek/b1greeklanguageandculture/AGENTS.md`.

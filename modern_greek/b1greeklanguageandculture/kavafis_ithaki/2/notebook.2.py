@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#     "eee-project>=1.23.0",
+#     "eee-project>=1.30.0",
 #     "marimo>=0.25.1",
 #     "modern-greek-backend-eee>=1.0.0",
 #     "pandas",
@@ -28,6 +28,13 @@ def _(language_selector, mo):
     }
     eee_topbar(mo, back_url=cfg.index_url(), lang=language_selector.value, titles=_TITLES,
                page_titles=cfg.page_titles(_TITLES, "2/"), ga_config=cfg.ga_config(), same_window=True)
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_bridge, language_selector, mo):
+    from eee_project import language_picker
+    language_picker(mo, language_selector, lang_bridge)
     return
 
 
@@ -377,7 +384,7 @@ def _(
         gu2.sync_translation_presence_tsv(_tp_vocab, LITERARY_TRANSLATORS, STANZAS, _tp_path)
         TP_ITEMS = gu2.balance_presence_items(gu2.build_translation_presence_items(
             gu2.read_translation_presence_tsv(_tp_path), POEM_WORDS_RAW, STANZAS, valid_translators=LITERARY_TRANSLATORS
-        ), n=SESSION_SIZE)
+        ), n=SESSION_SIZE, by_translator=True)
     else:
         TP_ITEMS = []
     gu2.reset_quiz_state(tp_renew_btn, tp_set_cv, tp_set_remaining, tp_set_score,
@@ -459,14 +466,21 @@ def _(RAW_BASE, gu2, notebook_dir, vocab_name):
 
 
 @app.cell(hide_code=True)
-def _(df_vocab, gu2, language_selector, mo, t_ui):
+def _(df_vocab, gu2, language_selector, mo, t_ui, ticked_rows):
     # Vocabulary table
     _lang = language_selector.value
-    _tbl_vocab = gu2.vocab_table(df_vocab)
+    table_vocab = gu2.vocab_table(df_vocab, initial_selection=ticked_rows(df_vocab, "vocab"))
     mo.vstack([
         mo.md(t_ui("vocabulary_heading", _lang)),
-        _tbl_vocab,
+        table_vocab,
     ])
+    return (table_vocab,)
+
+
+@app.cell(hide_code=True)
+def _(gu2, kept, table_vocab):
+    # The ticks of the vocabulary table, kept for a new language
+    kept["vocab"] = [w["Word"] for w in gu2.get_words(table_vocab)]
     return
 
 
@@ -479,6 +493,16 @@ def _(TEST_NUM, language_selector, mo, t_ui):
 
 
 @app.cell(hide_code=True)
+def _():
+    from eee_project import KeptChoices
+
+    # The choices on the page: a new language builds the widgets again from these. A write to `kept` starts no rerun.
+    kept = KeptChoices()
+    keep, kept_label, ticked_rows = kept.keep, kept.label, kept.ticked_rows
+    return keep, kept, kept_label, ticked_rows
+
+
+@app.cell(hide_code=True)
 def _(RAW_BASE, gu2, notebook_dir, vocab_name):
     # Load noun data
     df_noun = gu2.load_vocab_table(vocab_name("nouns"), nb_dir=notebook_dir, remote_base=RAW_BASE)
@@ -486,9 +510,9 @@ def _(RAW_BASE, gu2, notebook_dir, vocab_name):
 
 
 @app.cell(hide_code=True)
-def _(df_noun, gu2, language_selector, mo, t_ui):
+def _(df_noun, gu2, language_selector, mo, t_ui, ticked_rows):
     # Noun table
-    table_noun = gu2.vocab_table(df_noun)
+    table_noun = gu2.vocab_table(df_noun, initial_selection=ticked_rows(df_noun, "noun"))
     _lang = language_selector.value
     _table_noun = table_noun if table_noun is not None else mo.md(t_ui("nouns_not_found", _lang))
     mo.vstack([mo.md(t_ui("select_nouns", _lang)), _table_noun])
@@ -496,7 +520,7 @@ def _(df_noun, gu2, language_selector, mo, t_ui):
 
 
 @app.cell(hide_code=True)
-def _(language_selector, mo, t_ui):
+def _(keep, kept_label, language_selector, mo, t_ui):
     # Noun mode selector
     _lang = language_selector.value
     if _lang == 'ru':
@@ -508,15 +532,24 @@ def _(language_selector, mo, t_ui):
     else:
         _opts_n = {"no article": "simple", "with article": "article"}
         _default_mode_n = "no article"
-    mode_selector_n = mo.ui.radio(options=_opts_n, value=_default_mode_n, label=t_ui("mode_label", _lang))
+    mode_selector_n = mo.ui.radio(
+        options=_opts_n,
+        value=kept_label(_opts_n, "mode_noun", _default_mode_n),
+        label=t_ui("mode_label", _lang),
+        on_change=keep("mode_noun"),
+    )
     mo.md(f"{mode_selector_n}")
     return (mode_selector_n,)
 
 
 @app.cell(hide_code=True)
-def _(language_selector, mo, t_ui):
+def _(keep, kept, language_selector, mo, t_ui):
     # Noun indefinite-article toggle (creation only)
-    indefinite_toggle_n = mo.ui.switch(label=t_ui("indefinite_label", language_selector.value), value=False)
+    indefinite_toggle_n = mo.ui.switch(
+        label=t_ui("indefinite_label", language_selector.value),
+        value=kept.get("indefinite", False),
+        on_change=keep("indefinite"),
+    )
     return (indefinite_toggle_n,)
 
 
@@ -527,9 +560,10 @@ def _(indefinite_toggle_n, mo, mode_selector_n):
 
 
 @app.cell(hide_code=True)
-def _(gu2, random, table_noun):
+def _(gu2, kept, random, table_noun):
     # Noun words + state
     words_noun = gu2.get_words(table_noun)
+    kept["noun"] = [w["Word"] for w in words_noun]
     (words4test_noun, set_words4test_noun, hist_noun, set_hist_noun, noun_msg, set_noun_msg,
      captured_noun, set_captured_noun, entered_noun, set_entered_noun,
      submit_count_n, set_submit_count_n, prev_count_n, set_prev_count_n,
@@ -701,6 +735,7 @@ def _(
         get_errors=errors_noun, set_errors=set_errors_noun,
         get_retry_cnt=retry_count_n, set_retry_cnt=set_retry_count_n,
         retry_btn=retry_btn_n,
+        lang=_lang,
     ) if words_noun else mo.md(t_ui("noun_empty", _lang))
     return
 
@@ -721,9 +756,9 @@ def _(RAW_BASE, gu2, notebook_dir, vocab_name):
 
 
 @app.cell(hide_code=True)
-def _(df_verb, gu2, language_selector, mo, t_ui):
+def _(df_verb, gu2, language_selector, mo, t_ui, ticked_rows):
     # Verb table
-    table_verb = gu2.vocab_table(df_verb)
+    table_verb = gu2.vocab_table(df_verb, initial_selection=ticked_rows(df_verb, "verb"))
     _lang = language_selector.value
     _table_verb = table_verb if table_verb is not None else mo.md(t_ui("verbs_not_found", _lang))
     mo.vstack([mo.md(t_ui("select_verbs", _lang)), _table_verb])
@@ -731,24 +766,27 @@ def _(df_verb, gu2, language_selector, mo, t_ui):
 
 
 @app.cell(hide_code=True)
-def _(gu2, language_selector, mo, t_ui):
+def _(gu2, keep, kept_label, language_selector, mo, t_ui):
     # Tense selector
     _lang = language_selector.value
     _tense_options = gu2.tense_dropdown_options(lang=_lang)
     _first_key = next(iter(_tense_options))
     tense_selector = mo.ui.dropdown(
         options=_tense_options,
-        value=_first_key,
+        value=kept_label(_tense_options, "tense", _first_key),
         label=t_ui("tense_label", _lang),
+        on_change=keep("tense"),
     )
     tense_selector
     return (tense_selector,)
 
 
 @app.cell(hide_code=True)
-def _(gu2, random, table_verb):
+def _(gu2, kept, random, table_verb, tense_selector):
     # Verb words + state
+    _ = tense_selector.value  # a new tense starts a new round
     words_verb = gu2.get_words(table_verb)
+    kept["verb"] = [w["Word"] for w in words_verb]
     (words4test_verb, set_words4test_verb, hist_verb, set_hist_verb, verb_msg, set_verb_msg,
      captured_verb, set_captured_verb, entered_verb, set_entered_verb,
      submit_count_v, set_submit_count_v, prev_count_v, set_prev_count_v,
@@ -905,6 +943,7 @@ def _(
             get_errors=errors_verb, set_errors=set_errors_verb,
             get_retry_cnt=retry_count_v, set_retry_cnt=set_retry_count_v,
             retry_btn=retry_btn_v,
+            lang=_lang,
         )
     elif not words_verb:
         _output = mo.md(t_ui("verb_empty", _lang))
@@ -930,9 +969,9 @@ def _(RAW_BASE, gu2, notebook_dir, vocab_name):
 
 
 @app.cell(hide_code=True)
-def _(df_adj, gu2, language_selector, mo, t_ui):
+def _(df_adj, gu2, language_selector, mo, t_ui, ticked_rows):
     # Adjective table
-    table_adj = gu2.vocab_table(df_adj)
+    table_adj = gu2.vocab_table(df_adj, initial_selection=ticked_rows(df_adj, "adj"))
     _lang = language_selector.value
     _table_adj = table_adj if table_adj is not None else mo.md(t_ui("adjs_not_found", _lang))
     mo.vstack([mo.md(t_ui("select_adjs", _lang)), _table_adj])
@@ -940,7 +979,7 @@ def _(df_adj, gu2, language_selector, mo, t_ui):
 
 
 @app.cell(hide_code=True)
-def _(language_selector, mo, t_ui):
+def _(keep, kept_label, language_selector, mo, t_ui):
     # Mode selector
     _lang = language_selector.value
     if _lang == 'ru':
@@ -952,15 +991,21 @@ def _(language_selector, mo, t_ui):
     else:
         _opts = {"Simple: 3 genders × 2 numbers (6 fields)": "simple", "Full: all genders, numbers, and cases (18 fields)": "complex"}
         _default_mode = "Simple: 3 genders × 2 numbers (6 fields)"
-    mode_selector = mo.ui.radio(options=_opts, value=_default_mode, label=t_ui("mode_label", _lang))
+    mode_selector = mo.ui.radio(
+        options=_opts,
+        value=kept_label(_opts, "mode_adj", _default_mode),
+        label=t_ui("mode_label", _lang),
+        on_change=keep("mode_adj"),
+    )
     mo.md(f"{mode_selector}")
     return (mode_selector,)
 
 
 @app.cell(hide_code=True)
-def _(gu2, random, table_adj):
+def _(gu2, kept, random, table_adj):
     # Adjective words + state
     words_adj = gu2.get_words(table_adj)
+    kept["adj"] = [w["Word"] for w in words_adj]
     (words4test_adj, set_words4test_adj, hist_adj, set_hist_adj, adj_msg, set_adj_msg,
      captured_adj, set_captured_adj, entered_adj, set_entered_adj,
      submit_count_a, set_submit_count_a, prev_count_a, set_prev_count_a,
@@ -1116,6 +1161,7 @@ def _(
         get_errors=errors_adj, set_errors=set_errors_adj,
         get_retry_cnt=retry_count_a, set_retry_cnt=set_retry_count_a,
         retry_btn=retry_btn_a,
+        lang=_lang,
     ) if words_adj else mo.md(t_ui("adj_empty", _lang))
     return
 
@@ -1124,30 +1170,16 @@ def _(
 def _(mo):
     from eee_project import language_bridge
     lang_bridge = language_bridge(mo)
-    lang_bridge
     return (lang_bridge,)
 
 
 @app.cell(hide_code=True)
 def _(lang_bridge, mo):
-    # Fixed-position language selector overlay
     from eee_project import language_selector as _language_selector
     language_selector = _language_selector(
         mo, lang_bridge, options={"English": "en", "Русский": "ru", "Ελληνικά": "el"}, default="el"
     )
-    mo.Html(f"""
-    <div style="position: fixed; top: 60px; right: 10px; z-index: 1000; background: white; padding: 8px 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
-        {language_selector}
-    </div>
-    """)
     return (language_selector,)
-
-
-@app.cell(hide_code=True)
-def _(lang_bridge, language_selector):
-    from eee_project import save_language_selection
-    save_language_selection(lang_bridge, language_selector)
-    return
 
 
 @app.cell(hide_code=True)
@@ -1175,9 +1207,9 @@ def _(gu2):
 
 @app.cell(hide_code=True)
 def _(language_selector):
-    # One vocabulary file per translation language: English and Greek modes use *_en.tsv, Russian mode the Russian files.
+    # One vocabulary file per translation language: English and Greek modes use *_en.tsv, Russian mode *_ru.tsv.
     def vocab_name(stem):
-        return f"{stem}_en.tsv" if language_selector.value in ("en", "el") else f"{stem}.tsv"
+        return f"{stem}_en.tsv" if language_selector.value in ("en", "el") else f"{stem}_ru.tsv"
     return (vocab_name,)
 
 
@@ -1210,7 +1242,7 @@ def _(RAW_BASE, eee, gu2, notebook_dir):
     # molab only bundles files that live alongside the notebook when it's
     # imported from a published repo URL -- a raw single-file upload (the
     # only option before this course is committed/pushed) leaves siblings
-    # like greek.md/translations.md behind, so route them through
+    # like greek.md/translations_ru.md behind, so route them through
     # ensure_file() rather than a bare local read (see created_with_eee's
     # root CLAUDE.md, "Notebook Content Gotchas"). The three files are
     # unrelated, so fetch them concurrently rather than paying for three
@@ -1219,10 +1251,10 @@ def _(RAW_BASE, eee, gu2, notebook_dir):
     with _Pool(max_workers=3) as _pool:
         _greek_path, _trans_path, _trans_en_path = _pool.map(
             lambda _fn: gu2.ensure_file(_fn, nb_dir=notebook_dir, remote_base=RAW_BASE),
-            ("greek.md", "translations.md", "translations_en.md"),
+            ("greek.md", "translations_ru.md", "translations_en.md"),
         )
     if not _greek_path or not _trans_path or not _trans_en_path:
-        raise FileNotFoundError("greek.md/translations.md/translations_en.md: could not be found locally or fetched from remote_base")
+        raise FileNotFoundError("greek.md/translations_ru.md/translations_en.md: could not be found locally or fetched from remote_base")
     _greek = eee.parse_stanza_text(_greek_path.read_text(encoding="utf-8"))
     _trans, TRANS_DESC = eee.parse_stanza_translations(_trans_path.read_text(encoding="utf-8"))
     _trans_en, _desc_en = eee.parse_stanza_translations(_trans_en_path.read_text(encoding="utf-8"))
