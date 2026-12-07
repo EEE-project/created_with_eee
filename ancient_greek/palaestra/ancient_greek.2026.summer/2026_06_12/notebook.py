@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "marimo>=0.25.1",
-#     "eee-project>=1.1.0",
+#     "eee-project>=1.9.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 # ]
 # ///

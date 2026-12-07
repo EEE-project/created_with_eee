@@ -3,7 +3,7 @@
 # dependencies = [
 #     "marimo>=0.25.1",
 #     "pandas>=2.0",
-#     "eee-project>=1.1.0",
+#     "eee-project>=1.9.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 # ]
 # ///

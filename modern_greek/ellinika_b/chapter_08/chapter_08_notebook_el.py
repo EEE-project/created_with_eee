@@ -912,7 +912,7 @@ def _(adj_cv, clear_count_a, gu, mode_selector):
 @app.cell(hide_code=True)
 def _(adj_form, captured_adj, mo, set_submit_count_a):
     # Submit button A
-    _values = adj_form.value if adj_form else []
+    _values = adj_form.value if adj_form is not None else []
     _snap = captured_adj()
     _has_input = bool(_values and any(v.strip() for v in _values))
     _matches_snap = _snap is not None and [v.strip() for v in _values] == [v.strip() for v in (_snap.value or [])]
