@@ -591,9 +591,11 @@ def _(gu, keep, kept_label, language_selector, mo, t_ui):
         options=_opts,
         value=kept_label(_opts, "tense", _default),
         label=t_ui("tense_label", _lang),
+        full_width=True,
         on_change=keep("tense"),
     )
-    tense_selector
+    # full_width puts the label above the menu, which can then shrink to the width of a phone
+    mo.hstack([tense_selector], justify="start")
     return (tense_selector,)
 
 

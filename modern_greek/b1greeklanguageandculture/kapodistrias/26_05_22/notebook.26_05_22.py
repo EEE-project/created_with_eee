@@ -307,8 +307,7 @@ def _(RAW_BASE, gu, language_selector, mo, notebook_dir):
 def _(mo):
     # Ιωάννης Καποδίστριας — ταινία Σμαραγδή (OPEN TV documentary)
     mo.Html('''<iframe
-        width="560"
-        height="315"
+        style="width:100%;max-width:560px;aspect-ratio:16/9"
         src="https://www.youtube.com/embed/IbXSgf8NVKI"
         title="Ιωάννης Καποδίστριας — Ταινία Σμαραγδή"
         frameborder="0"
@@ -697,9 +696,11 @@ def _(gu, keep, kept_label, language_selector, mo, t_ui):
         options=_opts,
         value=kept_label(_opts, "tense", _default),
         label=t_ui("tense_label", _lang),
+        full_width=True,
         on_change=keep("tense"),
     )
-    tense_selector
+    # full_width puts the label above the menu, which can then shrink to the width of a phone
+    mo.hstack([tense_selector], justify="start")
     return (tense_selector,)
 
 

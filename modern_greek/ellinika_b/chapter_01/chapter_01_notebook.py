@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#     "eee-project>=1.30.0",
+#     "eee-project>=1.30.1",
 #     "marimo>=0.25.1",
 #     "modern-greek-backend-eee>=1.0.0",
 #     "pandas",
@@ -1015,9 +1015,11 @@ def _(gu2, keep, kept_label, language_selector, mo, t_ui):
         options=_tense_options,
         value=kept_label(_tense_options, "tense", _first_key),
         label=t_ui("tense_label", _lang),
+        full_width=True,
         on_change=keep("tense"),
     )
-    tense_selector
+    # full_width puts the label above the menu, which can then shrink to the width of a phone
+    mo.hstack([tense_selector], justify="start")
     return (tense_selector,)
 
 

@@ -154,9 +154,13 @@ tense_selector = mo.ui.dropdown(
     options=_tense_options,
     value=kept_label(_tense_options, "tense", _default_key),  # the kept tense on a new language
     label=t_ui("tense_label", _lang),
+    full_width=True,  # the label stands above the menu, which can shrink to the width of a phone
     on_change=keep("tense"),
 )
+mo.hstack([tense_selector], justify="start")  # the menu keeps its natural width on a wide page
 ```
+
+Keep `full_width=True` and the `mo.hstack` when you copy this cell: without them the Russian row is 92 to 99 px wider than a 390 px screen (2026-12-02; the menu is in a shadow root, so a page style cannot fix it).
 
 The verb state cell reads `tense_selector` (`_ = tense_selector.value`), so a new tense starts a new round and an answer is never graded by another tense.
 
