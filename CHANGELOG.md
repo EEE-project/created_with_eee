@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-07
+- **Odyssey word exercise: four Cypriot questions are gone** (`κίοι` in IX.39–42; `σῖτον` and `ἔδοντες` in IX.87–90; `κάμοιεν` in IX.125–129). A bracketed line borrowed from a neighbouring stanza now offers a tempting match for each of them, so a fair «yes» was marked wrong.
 - **A wrong answer in a drill is written once, under its field** (Ελληνικά Β chapters 1-4, 6-9, 11 and 12, Kavafis «Ithaki» 1-4 and the Palaestra lessons of 23 June to 10 July). It stood under the field and again below the buttons; after «Check» it stood only below the buttons. This comes with `eee-project` 1.30.1 (the Ελληνικά Β and Kavafis lessons now ask for it), which also removes the double colon of the verb lines («[εγώ:]:»).
 - **The tense menu fits a phone.** In the Modern Greek lessons (Ελληνικά Β chapters 1-4, 6-9, 11 and 12, Kapodistrias, Kavafis «Ithaki» 1-4 and Zorba) the menu row was 92 to 99 px wider than a 390 px screen in Russian, and the page scrolled sideways (in English the row was 10 px too wide in WebKit browsers). The label now stands above the menu, and the menu can be as narrow as the screen; on a wide page the menu keeps its width.
 - **The video frame of Kapodistrias `26_05_01` and `26_05_22` fits a phone.** It was 560 px wide on every screen. It now takes the width of the page, up to 560 px, and keeps its 16:9 shape; on a wide page nothing changes.
