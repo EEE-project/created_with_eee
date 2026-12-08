@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the loading overlay (tools/_loader.py) of the exported pages. Read-only (its self-test uses a temporary folder), no network, takes a second.
 
-A lesson page (a page with the root div `<div id="root"></div>`) holds the overlay exactly once, before the root div, still with the style and the script that hide it, and has exactly one root div.
+A lesson page (a page with the root div `<div id="root"></div>`) holds the overlay exactly once, before the root div, still with the style and the script that hide it and that reloads a page which cannot start, and has exactly one root div.
 A hub page (made by gen_hub.py, no root div) holds no overlay: the script of the overlay waits for the root div, so on a hub it would cover the page for 150 s.
 
 Usage:
@@ -35,6 +35,8 @@ def problems(page: str) -> "list[str]":
     before_root = page[:page.index(_loader.ROOT)]  # an overlay without its hide rule or its script would cover the lesson for ever
     if before_root.count("eee-ld-hidden") < 2 or not before_root.rstrip().endswith("</script>"):
         return ["the overlay is cut or changed: the style or the script that hides it is missing"]
+    if "eee-retry:" not in before_root:
+        return ["an older overlay, without the reload of a page that cannot start: export the lesson again (add-loader does not replace an overlay)"]
     return []
 
 
@@ -63,6 +65,7 @@ def self_test() -> "list[str]":
         "a page with the overlay after the root div fails": problems(SAMPLE.replace(_loader.ROOT, _loader.ROOT + overlay)) != [],
         "a page whose overlay lost its script fails": problems(good.replace("<script>", "<!--").replace("</script>", "-->")) != [],
         "a page whose overlay lost its hide rule fails": problems(good.replace("#eee-loader.eee-ld-hidden", "#eee-loader.eee-ld-x")) != [],
+        "a page with an overlay that cannot reload it fails": problems(good.replace("eee-retry:", "eee-old:")) != [],
         "a page with an empty overlay div fails": problems(SAMPLE.replace(_loader.ROOT, f"<div {_loader.MARKER}></div>" + _loader.ROOT)) != [],
         "a page with two root divs fails": problems(good.replace("<script></script>", _loader.ROOT)) != [],
         "adding the overlay twice changes nothing": _loader.add_loader(good) == good,

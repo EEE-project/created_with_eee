@@ -521,7 +521,7 @@ Only words directly attested somewhere in the chapter's real text (dialogues, gr
 | λείπω | to be absent | отсутствовать |
 | λέω | to say | говорить |
 | μαθαίνω | to learn | учиться / узнавать |
-| μένω | to stay | оставаться |
+| μένω | to reside / be (somewhere) / stay | проживать / находиться / оставаться |
 | μιλάω | to talk / speak | разговаривать |
 | μπαίνω | to enter | входить |
 | μπορώ | can / to be able to | мочь |

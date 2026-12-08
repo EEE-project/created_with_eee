@@ -238,7 +238,7 @@ Only words directly attested somewhere in the chapter's real text (dialogues, gr
 | η λιακάδα | sunny spell | солнечная погода |
 | η υπομονή | patience | терпение |
 | η ψιχάλα | drizzle | морось |
-| ο καιρός | weather | погода |
+| ο καιρός | time / weather | время / погода |
 | το γήπεδο | stadium | стадион |
 | ο αγώνας | match | матч |
 | το σχέδιο | plan | план |
@@ -333,7 +333,7 @@ Only words directly attested somewhere in the chapter's real text (dialogues, gr
 | κατεβαίνω | to go down | спускаться |
 | κλαίω | to cry | плакать |
 | μαθαίνω | to learn | учить(ся) |
-| μένω | to stay | оставаться |
+| μένω | to reside / be (somewhere) / stay | проживать / находиться / оставаться |
 | μεθάω | to get drunk | напиваться |
 | ξέρω | to know | знать |
 | μπαίνω | to enter | входить |

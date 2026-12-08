@@ -186,7 +186,7 @@ Only words directly attested somewhere in the chapter's real text (emails, dialo
 
 | ο/η/το | English | Russian |
 |---|---|---|
-| η άδεια | vacation / leave | отпуск |
+| η άδεια | permission / leave / vacation | разрешение / отпуск |
 | η άνεση | comfort | комфорт |
 | το αξιοθέατο | attraction | достопримечательность |
 | το δεκαήμερο | ten-day period | десять дней |
@@ -224,7 +224,7 @@ Only words directly attested somewhere in the chapter's real text (emails, dialo
 | ψάχνω | to search | искать |
 | φεύγω | to leave | уезжать |
 | κλείνω | to book / close | бронировать |
-| μένω | to stay | оставаться |
+| μένω | to reside / be (somewhere) / stay | проживать / находиться / оставаться |
 | βρίσκω | to find | находить |
 | παίρνω | to take | брать |
 | πηγαίνω | to go | идти |

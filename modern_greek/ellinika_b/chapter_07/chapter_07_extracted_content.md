@@ -181,7 +181,7 @@ Only words directly attested somewhere in the chapter's real text (dialogue, gra
 | το ποδήλατο | bicycle | велосипед |
 | το μήνυμα | message | сообщение |
 | το κινητό | mobile phone | мобильный телефон |
-| το γράμμα | letter | письмо |
+| το γράμμα | letter | буква / письмо |
 | ο υπολογιστής | computer | компьютер |
 | η τσάντα | bag | сумка |
 | το κοστούμι | suit | костюм |

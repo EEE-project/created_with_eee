@@ -257,7 +257,10 @@ the notebook (the tool runs a copy in a temporary folder). `make check-paradigm-
 `make export-notebooks` puts a loading overlay before the root div of each exported page (`tools/_loader.py`): the EEE logo and the
 page title on a white screen, until the lesson shows its first text (more than 100 characters in the root div) or after 150 s. A lesson
 needs no code for this. A page exported before gets it from `make add-loader`. A hub page (made by `make gen-hub`, it has no root div)
-gets none. `make check-loader` checks every lesson page of a pages checkout: run it on the Codeberg pages worktree before a deploy, and
+gets none. If a script file of the page does not arrive (HTTP 503, seen on GitHub Pages), the page cannot start; the overlay's script then
+reloads it once (once per tab and page in 10 minutes, never after the lesson is on screen, not where session storage is refused). The
+overlay's style block also lets a long link in a heading or a paragraph of a lesson wrap (`#App a`); a table cell can still grow wide for one. After a
+change of that script run `make check-loader-retry`. `make check-loader` checks every lesson page of a pages checkout: run it on the Codeberg pages worktree before a deploy, and
 with `DIRS=` on the GitHub and GitLab checkouts after `make propagate-pages`.
 
 ## The stanza layout of the Odyssey lessons (browser check, release order)

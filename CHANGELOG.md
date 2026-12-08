@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-08
+- **A lesson page that cannot start loads itself once more.** GitHub Pages sometimes answers HTTP 503 for one script file of a page, and the page then stays empty (4 of 104 page loads in a check on 2026-12-01). The loading screen now notices this and reloads the page, once. `make check-loader-retry` checks it in a browser, and `make check-loader` now reports a page exported before this change.
+- **Ελληνικά Β: five words got a missing meaning in the word lists.** `μένω` «проживать / находиться / оставаться» (chapters 6, 8, 11), `ο καιρός` «время / погода» (8), `το γράμμα` «буква / письмо» (7), `η άδεια` «разрешение / отпуск» (11) and `κοντός` «низкий / короткий» (4); the English lists changed where English needs it. The published pages change at their next export.
+- **A long link in a heading or a paragraph now wraps on a phone.** In the Palaestra lesson of 19 June, a file name in a heading link made the page 181 px wider than a 390 px screen. The published pages change at their next export.
+
 ## 2026-12-07
 - **Odyssey word exercise: four Cypriot questions are gone** (`κίοι` in IX.39–42; `σῖτον` and `ἔδοντες` in IX.87–90; `κάμοιεν` in IX.125–129). A bracketed line borrowed from a neighbouring stanza now offers a tempting match for each of them, so a fair «yes» was marked wrong.
 - **A wrong answer in a drill is written once, under its field** (Ελληνικά Β chapters 1-4, 6-9, 11 and 12, Kavafis «Ithaki» 1-4 and the Palaestra lessons of 23 June to 10 July). It stood under the field and again below the buttons; after «Check» it stood only below the buttons. This comes with `eee-project` 1.30.1 (the Ελληνικά Β and Kavafis lessons now ask for it), which also removes the double colon of the verb lines («[εγώ:]:»).

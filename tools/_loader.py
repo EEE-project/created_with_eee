@@ -6,6 +6,12 @@ own HTML, so it shows at once and adds no request except the fonts. It looks lik
 
 The overlay sits before `<div id="root"></div>`. A script looks at the root twice a second and hides the overlay when the root holds more than 100 characters of
 text; after 150 s it hides the overlay anyway, so a page that never shows text is not covered for ever.
+
+The same script reloads a page that cannot start because the host failed to send one of its script files (HTTP 503, seen on GitHub Pages): the browser then
+reports an error on the page's start script, or Vite reports `vite:preloadError` for a later import. It reloads once per tab and page in 10 minutes, never after
+the lesson is on screen, and not at all where the browser gives no session storage (a sandboxed frame). `check-loader-retry.py` checks this in a browser.
+
+The style block also holds one rule for the lesson itself (`#App a`): a long link in a heading or a paragraph wraps. A table cell can still grow wide for one.
 """
 import html
 import pathlib
@@ -27,12 +33,18 @@ LOADER = """<link rel="stylesheet" href="https://fonts.googleapis.com/css2?famil
 .eee-ld-name{font-size:20px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#003d82,#5f27cd);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .eee-ld-title{font-family:"DM Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#666;text-align:center;padding:0 24px}
 @media (prefers-reduced-motion:reduce){.eee-ld-ring,.eee-ld-dot{animation:none}}
+#App a{overflow-wrap:break-word}
 </style>
 <div id="eee-loader" role="status"><div class="eee-ld-logo"><div class="eee-ld-ring"></div><div class="eee-ld-ring"></div><div class="eee-ld-dot"></div></div><div class="eee-ld-name">EEE</div><div class="eee-ld-title">%%TITLE%%</div></div>
 <script>
 (function(){var el=document.getElementById("eee-loader");
 function done(){clearInterval(t);clearTimeout(g);el.classList.add("eee-ld-hidden");setTimeout(function(){el.remove()},500)}
-var t=setInterval(function(){var r=document.getElementById("root");if(r&&r.innerText.trim().length>100)done()},500),g=setTimeout(done,150000)})();
+var t=setInterval(function(){var r=document.getElementById("root");if(r&&r.innerText.trim().length>100)done()},500),g=setTimeout(done,150000);
+function again(){if(document.querySelector("marimo-ui-element"))return;
+try{var k="eee-retry:"+location.pathname;if(Date.now()-sessionStorage.getItem(k)<600000)return;sessionStorage.setItem(k,Date.now())}catch(e){return}
+setTimeout(function(){location.reload()},3000)}
+addEventListener("error",function(e){var s=e.target;if(s&&s.tagName==="SCRIPT"&&s.type==="module")again()},true);
+addEventListener("vite:preloadError",again)})();
 </script>
 """
 

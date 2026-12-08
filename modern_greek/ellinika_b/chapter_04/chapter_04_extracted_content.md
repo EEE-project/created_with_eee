@@ -302,7 +302,7 @@ Only words directly attested somewhere in the chapter's real text (dialogues, ex
 | βιαστικός, -ή, -ό | in a hurry | спешащий |
 | εξυπηρετικός, -ή, -ό | helpful | услужливый |
 | ψηλός, -ή, -ό | tall | высокий |
-| κοντός, -ή, -ό | short | короткий |
+| κοντός, -ή, -ό | short | низкий / короткий |
 | χοντρός, -ή, -ό | fat / thick | толстый |
 | λεπτός, -ή, -ό | thin / slim | худой |
 | αδύνατος, -η, -ο | thin / weak | слабый |

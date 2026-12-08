@@ -14,7 +14,7 @@ PAGES_DIR ?= $(CURDIR)/../created_with_eee-pages-worktree
 
 EEE_PYTHON ?= $(HOME)/.venv/eee/bin/python3
 
-.PHONY: help sync-main propagate-pages fix-split-roots fix-gitlab-unified-scope fix-static-footer fix-split-hub-links export-notebooks add-loader check-loader sync-pages-export gen-hub sync-hub-pages verify-pages-deploy check-hub-links check-vocab check-kavafis-english check-embedded-data check-paradigm-pack check-lesson-layout check-presence-balance check-translator-choice check-lesson-order check-export-guard
+.PHONY: help sync-main propagate-pages fix-split-roots fix-gitlab-unified-scope fix-static-footer fix-split-hub-links export-notebooks add-loader check-loader sync-pages-export gen-hub sync-hub-pages verify-pages-deploy check-hub-links check-vocab check-kavafis-english check-embedded-data check-paradigm-pack check-lesson-layout check-presence-balance check-translator-choice check-lesson-order check-export-guard check-loader-retry
 
 help:
 	@echo "Targets:"
@@ -172,6 +172,10 @@ help:
 	@echo "                      Read-only, no network. Optional DIRS= checks other pages"
 	@echo "                      checkouts instead of PAGES_DIR, e.g. the GitHub and GitLab"
 	@echo "                      ones after propagate-pages."
+	@echo "  check-loader-retry  The loading overlay loads a page once more when a script"
+	@echo "                      file of it fails, and never twice in 10 minutes (see"
+	@echo "                      tools/check-loader-retry.py). A made-up page in a real"
+	@echo "                      browser; needs Playwright with a Chromium in EEE_PYTHON."
 	@echo ""
 	@echo "NOT automated here (still manual -- see README's Maintainer tooling"
 	@echo "section): splitting a new course off into its own GitLab project."
@@ -293,3 +297,6 @@ check-lesson-order:
 
 check-loader:
 	python3 tools/check-loader.py $(or $(DIRS),$(PAGES_DIR))
+
+check-loader-retry:
+	$(EEE_PYTHON) tools/check-loader-retry.py

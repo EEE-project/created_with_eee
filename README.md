@@ -74,7 +74,9 @@ directory has its own README (description + live links) and `AGENTS.md`
    The export also puts a loading overlay into each page: the EEE logo and the
    lesson title show at once, until the lesson shows its first text (see
    `tools/_loader.py`). A page exported before gets it from `make add-loader`.
-   `make check-loader` checks that every lesson page has it.
+   If the host does not send one of the page's script files, the same screen reloads
+   the page once. `make check-loader` checks that every lesson page has it, and
+   `make check-loader-retry` checks the reload in a browser.
 3. **Commit and push Codeberg's `pages`** from that worktree,
    then open the live Codeberg page and check it (hard-reload with Ctrl+Shift+R).
 4. **Propagate to GitHub and GitLab**, including the three GitLab split
@@ -190,6 +192,7 @@ times are what a run took on 2026-10-15, key uses included.
 | `make sync-main ARGS=gitlab` | the same with `codeberg2gitlab.sh`; the script allows a force-push to GitLab `main` only while it pushes | 2 | 1 minute | the same check on `gitlab.com`; `glab api projects/EEE-project%2Fcreated_with_eee/protected_branches/main` must show `"allow_force_push":false` |
 | `make sync-pages-export`, `sync-hub-pages`, `fix-split-roots`, `fix-gitlab-unified-scope`, `fix-static-footer`, `fix-split-hub-links` (the steps `propagate-pages` runs for you), `make gen-hub`, and `make add-loader` (the `index.html` of a lesson page without the loading overlay) | files in the folders above only; they never commit or push | 0 | seconds | `git status` and `git diff` in each folder |
 | `make verify-pages-deploy [SITE=...]`, `make check-hub-links [URL=...]`, `make check-embedded-data [SCOPE=...]`, `make check-paradigm-pack [SCOPE=...]`, `make check-loader [DIRS=...]`, `make check-export-guard` | nothing (read-only) | 0 | seconds | exit status 0 |
+| `make check-loader-retry` | nothing (read-only; a browser on a made-up local page, no network) | 0 | a minute | exit status 0 (1: a case failed, 2: it cannot run here) |
 | `make check-lesson-layout [SCOPE=...]` | nothing (read-only; the lesson folders get their files back) | 0 | 4 to 10 minutes per lesson with the three languages and both widths (one page load of the lesson per language and width; the run of 2026-11-13) | exit status 0 (1: a check failed, 2: it cannot run here) |
 | `make check-presence-balance [SCOPE=...]` | nothing (read-only, no network) | 0 | a second | exit status 0 (1: a lesson calls `balance_presence_items` without `by_translator=True`, 2: nothing to check) |
 | `make check-translator-choice [SCOPE=...]` | nothing (read-only, no network) | 0 | a second | exit status 0 (1: an Odyssey lesson lacks a part of the translator choice of its two translation exercises, 2: nothing to check) |
