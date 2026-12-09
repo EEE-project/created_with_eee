@@ -4,7 +4,6 @@
 #     "eee-project>=1.30.1",
 #     "marimo>=0.25.1",
 #     "modern-greek-backend-eee>=1.0.0",
-#     "unimorph-backend-eee>=1.0.3",
 #     "pandas",
 # ]
 # ///
@@ -1836,10 +1835,9 @@ def _():
     import eee_project as eee
     from eee_project import GreekUtils, MODERN_GREEK
     from modern_greek_backend_eee import ModernGreekBackend
-    from unimorph_backend_eee import UniMorphBackend
 
 
-    return GreekUtils, MODERN_GREEK, ModernGreekBackend, UniMorphBackend, dataclasses, eee
+    return GreekUtils, MODERN_GREEK, ModernGreekBackend, dataclasses, eee
 
 
 @app.cell(hide_code=True)
@@ -1847,7 +1845,6 @@ def _(
     GreekUtils,
     MODERN_GREEK,
     ModernGreekBackend,
-    UniMorphBackend,
     dataclasses,
     eee,
     mo,
@@ -1856,8 +1853,7 @@ def _(
     # Modern Greek eee_project: backend setup
     _mg_backend = ModernGreekBackend()
     eee.register_backend("el", _mg_backend, backend="modern-greek")
-    eee.register_backend("el", UniMorphBackend("el"), backend="unimorph")
-    eee.set_chain("el", ["modern-greek", "unimorph"])
+    eee.set_chain("el", ["modern-greek"])
     # nav_icons/show_prev_when_done (eee-project 1.10.0+): this course wants
     # the ◀/▶/↺ nav-icon treatment and reviewable done screen everywhere, so
     # it's set once here via the course's own config instead of repeating
