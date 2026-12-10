@@ -189,10 +189,9 @@ index by reading that course's `index.tsv` and calling
 that live notebook.
 
 The site is static content hosted on Codeberg, GitHub, and GitLab Pages (see
-the root `README.md`) — nothing here is served from molab. A lesson only goes
+the root `README.md`). A lesson only goes
 live once its own WASM export lands on the `pages` branch, alongside a
-regenerated hub page. `index.tsv`'s `url`/`index_url` columns are never molab
-links:
+regenerated hub page. To publish a new lesson:
 
 1. In the course's own `index.tsv`, add a row: `url` = the new lesson's own
    directory name (e.g. `2026_07_15/` or `chapter_13/`), `index_url` = that
@@ -212,24 +211,12 @@ links:
    Integration").
 6. Verify with `.claude/skills/verify-pages` before calling it done.
 
-The "Open in molab" badge some notebooks' title cells carry is a separate,
-optional convenience link (paste a real molab upload's `/app` URL there if you
-want one) — it has no connection to `index.tsv` or to whether the lesson is
-actually live on Pages.
+## Local files: read them through ensure_file
 
-## Known gap: bare local-file reads break on a raw pre-publish molab upload
-
-A manually-uploaded single `.py` file (the only way to preview a notebook in
-molab before it's committed/pushed — molab has no CLI/API) does not bring
-same-directory sibling files (TSVs, `.md` sources, images) along with it —
-only the uploaded file itself lands in molab's sandbox. A notebook that reads
-its own local files as a bare `pd.read_csv(...)`/`open(...)` 404s in that one
-specific scenario, even though the identical code is correct once the
-notebook is actually published (imported from the committed Codeberg raw
-URL). Fix: route local file reads through `gu.ensure_file(filename,
-nb_dir=..., remote_base=...)` — a no-op when the file's already local, a
-download when it isn't. Each course's own `AGENTS.md` tracks which of its
-files have/haven't been converted yet.
+Route local file reads through `gu.ensure_file(filename, nb_dir=...,
+remote_base=...)`: it does nothing when the file is already local, and it
+downloads the file when it is not. The WASM export embeds only some files; see
+"Data files in WASM exports" below.
 
 ## Data files in WASM exports
 

@@ -251,11 +251,9 @@ chapter 1's newer architecture instead (user-confirmed decision, 2026-07-25):
   greek-knowledge-eee reads `X_ru.tsv` as the course vocabulary when `X.tsv` is not there (0.11.4). The Kapodistrias and Zorba layout above is different: there the file without a
   label is the English one.
 
-## Known gap: bare local-file reads break on a raw pre-publish molab upload
+## Kavafis Ithaki build notes
 
-**Kavafis Ithaki lesson 2's `vocabulary.tsv` 404'd (`FileNotFoundError: /marimo/vocabulary.tsv`)
-when the user raw-uploaded the not-yet-published `notebook.2.py` to molab for preview** — see the
-root `AGENTS.md`'s "Known gap" for the general mechanism. Fixed in lesson 2 by routing all 7 of its own local
+**Kavafis Ithaki lesson 2 fix.** Routed all 7 of its own local
 reads (`vocabulary.tsv`/`nouns.tsv`/`verbs.tsv`/`adjectives.tsv`/`poem_vocab.tsv`/
 `translation_presence.tsv`/`greek.md`/`translations.md`) through `gu2.ensure_file(filename,
 nb_dir=notebook_dir, remote_base=RAW_BASE)` instead of a bare `pd.read_csv(os.path.join(...))`/
@@ -315,14 +313,3 @@ blank, which the exercise skips. The drills hold only words not already drilled 
 4 adjectives); `έχω` is left out of the verb drill (the backend has no aorist forms, so a field would have no
 correct answer). The data files were sliced from their sources by scripts (`plans/superpowers/plans/2026-10-06-kavafis-lesson-4/tools/`),
 not typed.
-
-**Still not fixed: the other two courses under this umbrella (Kapodistrias, all 16 files;
-Zorba, all 3 files) still read their own local TSVs bare, zero `ensure_file` usage.** A
-repo-wide grep (2026-07-31) confirms Odyssey and Palaestra already use `ensure_file`
-throughout, and Kavafis Ithaki now does too (both lessons); Kapodistrias/Zorba and `ellinika_b`
-(see its own `AGENTS.md`) don't. Since both are already published/merged, their real molab
-deployments were presumably created by importing from the published Codeberg URL (not a raw
-upload) — the working theory is that path *does* bundle same-directory siblings, so these may
-not be live-broken today. But it's a real latent pattern that would hit the identical crash on
-any future raw-upload re-preview. Tracked in `~/work/greek/EEE/plans/TODO.md`'s Backlog — not
-fixed here, scope (2 different, older notebook architectures, 19 files) needs its own pass.

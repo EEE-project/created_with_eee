@@ -35,7 +35,7 @@ ellinika_b/
   index.tsv              # trilingual chapter index (url, icon, greek, label_{ru,el,en}, title_{ru,el,en}, desc_{ru,el,en}, index_url)
   notebook.py               # course index — reads index.tsv, one card per chapter
   chapter_NN/
-    chapter_NN_notebook.py         # the real, deployed notebook — multi-language (ru/el/en) in one file via language_selector, same pattern as every other course here. This is what gets exported to Pages (confirmed: index.tsv has exactly one url per chapter, a relative directory name, not a molab link — see "Index notebook + index.tsv" below).
+    chapter_NN_notebook.py         # the real, deployed notebook — multi-language (ru/el/en) in one file via language_selector, same pattern as every other course here. This is what gets exported to Pages (confirmed: index.tsv has exactly one url per chapter, a relative directory name — see "Index notebook + index.tsv" below).
     chapter_NN_notebook_el.py      # single-language source variant — NOT directly deployed (index.tsv has no id for these; chapter_NN_notebook.py is what's served to students), but these ARE the source files that content gets authored/merged into the multilang notebook from. Keep them in sync with any repo-wide fix — do not skip them as dead.
     chapter_NN_notebook_en.py      # same
     chapter_NN_notebook_ru.py      # same
@@ -95,7 +95,7 @@ Cell **file order = visual page order** in marimo (same rule as the Odyssey cour
 ```
 eee_topbar cell                              (topbar, always cell 1)
 language picker cell                          (cell 2 — the row under the top bar, language_picker)
-# Title                                       (cell 3 — course/chapter heading + molab badge)
+# Title                                       (cell 3 — course/chapter heading)
 [Grammar cell(s), in the chapter's own topic order]
 # Useful phrases cell
 # Pronunciation cell
@@ -256,28 +256,6 @@ Hit `StaleCellError` on a freshly-opened `code_mode` context while editing these
 
 **A source edit to `eee_project` (or any editable-installed dependency) never reaches an already-running kernel** — every live session imported the package once at startup; Python's `sys.modules` cache means new methods/functions you add afterward are invisible even though the venv's editable install *does* point at your edited files (`pip show eee-project` confirms `Editable project location`). `importlib.reload()` alone isn't enough either: it re-executes the module and rebinds the module's own `GreekUtils` name to a new class object, but an *already-constructed* `gu2 = GreekUtils(...)` instance's `type(gu2)` still points at the pre-reload class — reload doesn't retroactively re-parent existing instances. Fix, in one `code_mode` call, per live session that needs the new code: delete every `eee_project`/`eee_project.*` key from `sys.modules`, `import eee_project.notebook_utils as new_nu`, then `type(ctx.globals["gu2"]).ui_label = new_nu.GreekUtils.ui_label` (patch the specific new attribute onto the *live* class object, not just re-import) — confirmed this makes the new method immediately callable on the existing `gu2` with no kernel restart. Matches this project's own "reload+patch, don't restart" convention.
 
-## Known gap: bare local-file reads break on a raw pre-publish molab upload
-
-**Superseded 2026-08-01, re-verified 2026-08-27 — this note was just never
-updated.** This originally reported (2026-07-31 grep) that all 10 chapters
-read their vocab TSVs as bare `pd.read_csv(os.path.join(notebook_dir, ...))`
-calls with zero `ensure_file()` protection. Per `~/work/greek/EEE/plans/
-TODO.md`'s own DONE entry, this was fixed the very next day (2026-08-01,
-commit `dd1d31d`, PR #25) by routing all local reads through
-`gu2.ensure_file()` across all 17 affected files course-wide (10 ellinika_b
-chapters + 4 Kapodistrias + 3 Zorba). Re-verified directly 2026-08-27: every
-chapter's `nouns.tsv`/`verbs.tsv`/`adjectives.tsv`/`phrases.tsv` load now
-goes through `gu2.load_vocab_table(filename, nb_dir=notebook_dir,
-remote_base=RAW_BASE, ...)`, and `remote_base` being set means
-`_resolve_tsv_path` calls `self.ensure_file(...)` internally — confirmed by
-reading `eee_project/notebook_utils.py`'s `_resolve_tsv_path`, not just by
-grepping for the literal string `ensure_file()` (which is likely why this
-note was never updated: the call is indirect, inside a shared helper, not
-spelled out in each chapter). The raw-pre-publish-upload gap this section
-describes no longer
-applies to these four TSVs. See the root `AGENTS.md`'s "Known gap" for the
-general mechanism this pattern protects against.
-
 ## Vocabulary-table drift and the orphaned `vocabulary.tsv` (fixed 2026-08-27)
 
 A cross-course `/simplify` audit (2026-08-26) found that most chapters keep
@@ -374,4 +352,4 @@ lesson/chapter to Pages" (hub key: `ellinika_b`) for how a new chapter
 actually goes live. `index.tsv`'s `url` column is one relative directory name
 per chapter (`chapter_NN/`, not per language variant —
 `chapter_NN_notebook.py` is the file actually exported; the `_el`/`_en`/`_ru`
-legacy variants are never referenced there), never a molab link.
+legacy variants are never referenced there).

@@ -85,7 +85,7 @@ Identify cells by content, not by ID — IDs change after each save.
 |---|---|
 | `eee_topbar(mo, ...)` | EEE navigation bar |
 | `language_picker(mo, lang_sel, bridge)` (`.eee-lang-picker`; its cell stands right under the top bar: a row in the page flow, right aligned, at every width; `eee-project>=1.29.0` in the header) | language switcher, cross-page persisted: `eee_project.language_bridge`/`language_selector` make the widgets and `language_picker` saves the selection (browser `localStorage`, key `"eee_lang"` — same key `tools/gen_hub.py` uses for the hub pages, so a hub selection carries into a lesson) |
-| `mo.md("# Одиссея…")` + image | title, molab badge, lesson image |
+| `mo.md("# Одиссея…")` + image | title, lesson image |
 | `## Текст поэмы с параллельными переводами` | section separator |
 | `_EDITION = (...)` | Greek text edition citation (HTML), the edition named in the first line of `greek.md`; `_MURRAY` (Murray 1919) in `2026_06_22`, `2026_06_29` and `2026_07_06`, no such cell in `2026_06_01` and `2026_06_15` |
 | `_desc_map = {eee.interlinear_translator_key(...): gu.ui_label('interlinear_description', ...), **TRANS_DESC}` | translation-picker description text |

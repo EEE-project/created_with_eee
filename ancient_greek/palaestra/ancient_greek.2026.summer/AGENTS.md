@@ -118,7 +118,7 @@ Two variants exist:
 | content / first line | role |
 |---|---|
 | `from eee_project import ConfigStore, eee_topbar` | nav bar (first visible cell) |
-| `mo.md(r"# Δίδαγμα …")` + molab badge | title cell |
+| `mo.md(r"# Δίδαγμα …")` | title cell |
 | `mo.md(r"## τὰ στοιχεῖα…")` or other `## Yyy` | lecture content sections (one or more) |
 | `mo.md(r"## χρήσιμαι λέξεις…")` | vocabulary table (hardcoded Markdown — imperative forms etc.) |
 | `## Упражнение 1` exercise cell | first exercise (see below) |
@@ -664,9 +664,8 @@ NB_REMOTE = f"{cfg.raw_base}/2026_06_16"   # match lesson dir name
 Add a row here when creating a new lesson notebook — `url` is the lesson's own
 directory name (e.g. `2026_07_15/`), `index_url` is this course's root-relative
 Pages path, the same on every row
-(`/created_with_eee/ancient_greek/palaestra/ancient_greek.2026.summer/`). Neither
-is a molab link — see the root `AGENTS.md`'s "Publishing a lesson/chapter to
-Pages" for how a new row actually goes live.
+(`/created_with_eee/ancient_greek/palaestra/ancient_greek.2026.summer/`). See the root
+`AGENTS.md`'s "Publishing a lesson/chapter to Pages" for how a new row actually goes live.
 
 ---
 
