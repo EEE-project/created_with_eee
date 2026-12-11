@@ -14,6 +14,14 @@ course's own file.
 - `modern_greek/b1greeklanguageandculture/` (covers `kapodistrias/`, `zorba/`,
   `kavafis_ithaki/`) — see its own `AGENTS.md`
 
+## Inflection changes need an outside check
+
+Every change to an inflected form needs a check by an outside source. This covers a `forms:` cell in a lexicon YAML, for example `ancient_greek/odyssey/odyssey_morpheus_verbs_lexicon.yaml`. The outside source is an external vocabulary (Wiktionary, Perseus Morpheus, LSJ) and/or an external LLM.
+
+Write the query in the same turn as the change. Save it as a `.md` file in `/data/work/sadov/greek/EEE/analisys/`. It holds one question per changed word, the old and new value of each changed cell, and the sources to check.
+
+Your own reading of a form is not a verdict. Mark any verdict that comes before the outside check as provisional.
+
 ## Source discipline
 
 Base every cell on the course's own lecture/textbook materials (each course's

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+- **Odyssey word tables: the regular form now appears beside the cut-off form.** In 16 cells of the verb and noun tables, the table showed only a cut-off or second-accent form. Each of these cells now shows the regular form first. A cut-off form stays last only where Homer has it for that cell. A cut-off form that does not fit is removed, and one form that Homer does not use is removed too. The 2nd singular aorist imperative of 'to fulfil' is added. Four verb cells also show the other generated forms of the same cell. Affects the Odyssey lessons of 1 June to 27 July 2026.
+- **Slide pictures of the Kapodistrias and Zorba lessons load from Codeberg.** The lesson no longer downloads each slide before it can show the page, so a slow Codeberg no longer holds up the lesson. Affects Kapodistrias 26_05_01, 26_05_08, 26_05_15 and 26_05_22, and Zorba 26_06_26, 26_07_10 and 26_07_17.
+
 ## 2026-12-08
 - **A lesson page that cannot start loads itself once more.** GitHub Pages sometimes answers HTTP 503 for one script file of a page, and the page then stays empty (4 of 104 page loads in a check on 2026-12-01). The loading screen now notices this and reloads the page, once. `make check-loader-retry` checks it in a browser, and `make check-loader` now reports a page exported before this change.
 - **Ελληνικά Β: five words got a missing meaning in the word lists.** `μένω` «проживать / находиться / оставаться» (chapters 6, 8, 11), `ο καιρός` «время / погода» (8), `το γράμμα` «буква / письмо» (7), `η άδεια` «разрешение / отпуск» (11) and `κοντός` «низкий / короткий» (4); the English lists changed where English needs it. The published pages change at their next export.

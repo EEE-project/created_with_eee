@@ -45,12 +45,11 @@ def _(lang_bridge, language_selector, mo):
 
 
 @app.cell(hide_code=True)
-def _(RAW_BASE, gu, language_selector, mo, notebook_dir):
+def _(RAW_BASE, language_selector, mo):
     # Content + slides
     _lang = language_selector.value
     def _img(n):
-        _p = gu.ensure_file(f'slide-{n}.jpg', nb_dir=notebook_dir, remote_base=RAW_BASE)
-        return mo.image(src=open(_p, 'rb').read(), width=700) if _p else mo.md("")
+        return mo.image(src=f"{RAW_BASE}/slide-{n}.jpg", width=700)
     _youtube = mo.Html('''<iframe
         style="width:100%;max-width:560px;aspect-ratio:16/9"
         src="https://www.youtube.com/embed/IeLVfRQ9Lsk"

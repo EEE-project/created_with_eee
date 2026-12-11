@@ -63,6 +63,8 @@
 #     present participle, but LSJ (s.v. ἀχεύω) gives it as the perfect
 #     participle ἀκαχήμενος, "accent. as a pres." (Od. IX.62).
 
+# A cell with several forms lists the regular form first, the other generated forms next, and the stored cut-off or second-accent form last: a forms: cell replaces what the other lexicons generate for that cell.
+
 βάλλω:
   forms:
     AAN: βαλέειν
@@ -81,7 +83,9 @@
     AAI.3P: δόσαν
 δατέομαι:
   forms:
-    AMI.1P: δασσάμεθ'
+    AMI.1P:
+    - δασσάμεθα
+    - δασσάμεθ'
 δηϊόω:
   forms:
     APP.NPM: δῃωθέντες
@@ -94,7 +98,9 @@
     IAI.3P:
     - ἔσαν
     - ἦν
-    PAI.1S: εἴμ᾽
+    PAI.1S:
+    - εἰμί
+    - εἴμ᾽
     PAP.APN: ἐόντα
     PAP.ASM: ἐόντα
     PAP.NPN: ἐόντα
@@ -125,8 +131,10 @@
     IAI.3S: κατερήτυεν
 κεῖμαι:
   forms:
-    IMI.1P: κείμεθ᾽
-    PMI.1P: κείμεθ᾽
+    IMI.1P:
+    - ἐκείμεθα
+    - κείμεθ᾽
+    PMI.1P: κείμεθα
     PMI.3S: κεῖται
 λανθάνω:
   forms:
@@ -140,8 +148,10 @@
     PAN: μενέμεν
 μήδομαι:
   forms:
-    IMI.3P: μήδονθ'
-    PMI.3P: μήδονθ'
+    IMI.3P:
+    - μήδοντο
+    - μήδονθ'
+    PMI.3P: μήδονται
 μίγνυμι:
   forms:
     API.3P: μίγεν
@@ -168,7 +178,9 @@
     AAI.3S: παρέπλαγξεν
 πατέομαι:
   forms:
-    AMI.1P: ἐπασσάμεθ'
+    AMI.1P:
+    - πασάμεθα
+    - ἐπασσάμεθ'
     AMN: πάσασθαι
 πελάζω:
   forms:
@@ -181,17 +193,28 @@
     IAI.1S: προΐην
 τελέω:
   forms:
-    AAI.1S: τέλεσ᾽
-    AAI.3S: τέλεσ᾽
+    AAI.1S:
+    - ἐτέλεσα
+    - τέλεσσα
+    - ἐτέλεσσα
+    AAI.3S:
+    - ἐτέλεσε(ν)
+    - τέλεσσε(ν)
+    - ἐτέλεσσε(ν)
+    - τέλεσ᾽
+    AAD.2S:
+    - τέλεσον
     PAO.3P: τελέοιεν
-    AMD.2S: τέλεσ᾽
+    AMD.2S: τέλεσαι
 τύπτω:
   forms:
     PAP.VSM: τύπτον
 φέρω:
   forms:
     IMI.1S: φερόμην
-    IMI.3P: ἐφέροντ᾽
+    IMI.3P:
+    - ἐφέροντο
+    - ἐφέροντ᾽
 φεύγω:
   forms:
     PAN: φευγέμεν
@@ -208,7 +231,10 @@
     AAI.3S: ἀπέωσε
 ἀφύσσω:
   forms:
-    AMI.1P: ἀφυσσάμεθ'
+    AMI.1P:
+    - ἀφυσσάμεθα
+    - ἠφυσάμεθα
+    - ἀφυσσάμεθ'
 ἀχεύω:
   forms:
     XMP.NPM: ἀκαχήμενοι
@@ -265,7 +291,9 @@
     YMI.1P: ἥμεθα
 ἵημι:
   forms:
-    PMP.NSM: ἱέμενός
+    PMP.NSM:
+    - ἱέμενος
+    - ἱέμενός
 ὀπάζω:
   forms:
     AAP.NSM: ὀπάσσας
@@ -274,7 +302,13 @@
   forms:
     AAP.NPM: ὀλέσαντες
     AAP.VPM: ὀλέσαντες
-    AMI.3P: ὤλονθ'
+    AMI.3P:
+    - ὤλοντο
+    - ὀλέσαντο
+    - ὀλέσσαντο
+    - ὄλοντο
+    - ὠλέσαντο
+    - ὤλονθ'
 ὄρνυμι:
   forms:
     YAI.3S: ὀρώρει

@@ -26,6 +26,8 @@
 #   - πόσις has no ASF: Morpheus also reads πόσιν as feminine, but that is
 #     πόσις "drink"; the course word is πόσις "husband" (masculine).
 
+# A cell with two forms lists the regular form first and the stored cut-off or second-accent form second: a forms: cell replaces what the other lexicons generate for that cell.
+
 αἶσα:
   forms:
     VSF: αἶσα
@@ -67,7 +69,9 @@
     GSF: θαλάσσης
 θάνατος:
   forms:
-    ASM: θάνατόν
+    ASM:
+    - θάνατον
+    - θάνατόν
     GSM: θανάτοιο
 θίς:
   forms:
@@ -204,7 +208,9 @@
     DPM: ἀνθρώποισι
 ἄστυ:
   forms:
-    APN: ἄστε'
+    APN:
+    - ἄστη
+    - ἄστε'
     NPN: ἄστεα
     VPN: ἄστεα
 ἅλς:
