@@ -10,7 +10,7 @@
 import marimo
 
 __generated_with = "0.23.13"
-app = marimo.App(width="medium", app_title="Palaestra — Lesson 2 · 12.06.2026: Accents and Prosody")
+app = marimo.App(width="medium", app_title="Ancient Greek, Beginner Level — Lesson 2 · 12.06.2026: Accents and Prosody")
 
 
 @app.cell(hide_code=True)
@@ -22,7 +22,7 @@ def _(lang_sel, mo):
         f"{_ROOT}/ancient_greek/palaestra/ancient_greek.2026.summer/index.tsv",
         ga=f"{_ROOT}/ga.json",
     )
-    _TITLES = {"ru": "Palaestra", "en": "Palaestra", "el": "Παλαίστρα"}
+    _TITLES = {"ru": "Древнегреческий язык, начальный уровень", "en": "Ancient Greek, Beginner Level", "el": "Αρχαία Ελληνικά, Επίπεδο Αρχαρίων"}
     eee_topbar(mo, back_url=cfg.index_url(), lang=lang_sel.value, titles=_TITLES,
                ga_config=cfg.ga_config(), same_window=True, page_titles=cfg.page_titles(_TITLES, "2026_06_12/"))
     return (cfg,)
@@ -39,13 +39,13 @@ def _(bridge, lang_sel, mo):
 def _(lang_sel, mo):
     mo.md({"ru": r"""
     # Δίδαγμα 2
-    **Palaestra — Древнегреческий язык, начальный уровень — Лето 2026**
+    **Древнегреческий язык, начальный уровень — Palaestra · Лето 2026**
     """, "en": r"""
     # Δίδαγμα 2
-    **Palaestra — Ancient Greek, beginner level — Summer 2026**
+    **Ancient Greek, Beginner Level — Palaestra · Summer 2026**
     """, "el": r"""
     # Δίδαγμα 2
-    **Παλαίστρα — Αρχαία ελληνική γλώσσα, αρχάριο επίπεδο — Καλοκαίρι 2026**
+    **Αρχαία Ελληνικά, Επίπεδο Αρχαρίων — Παλαίστρα · Καλοκαίρι 2026**
     """}[lang_sel.value])
     return
 

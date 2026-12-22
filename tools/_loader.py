@@ -35,7 +35,7 @@ LOADER = """<link rel="stylesheet" href="https://fonts.googleapis.com/css2?famil
 @media (prefers-reduced-motion:reduce){.eee-ld-ring,.eee-ld-dot{animation:none}}
 #App a{overflow-wrap:break-word}
 </style>
-<div id="eee-loader" role="status"><div class="eee-ld-logo"><div class="eee-ld-ring"></div><div class="eee-ld-ring"></div><div class="eee-ld-dot"></div></div><div class="eee-ld-name">EEE</div><div class="eee-ld-title">%%TITLE%%</div></div>
+<div id="eee-loader" role="status"><div class="eee-ld-logo"><div class="eee-ld-ring"></div><div class="eee-ld-ring"></div><div class="eee-ld-dot"></div></div><div class="eee-ld-name">EEE Demo</div><div class="eee-ld-title">%%TITLE%%</div></div>
 <script>
 (function(){var el=document.getElementById("eee-loader");
 function done(){clearInterval(t);clearTimeout(g);el.classList.add("eee-ld-hidden");setTimeout(function(){el.remove()},500)}
@@ -56,7 +56,7 @@ def add_loader(page: str) -> str:
     if page.count(ROOT) != 1:
         raise ValueError(f"expected one {ROOT} in the page, found {page.count(ROOT)}")
     m = re.search(r"<title>(.*?)</title>", page, re.S)
-    title = html.escape(html.unescape(m.group(1).strip())) if m else "EEE"
+    title = html.escape(html.unescape(m.group(1).strip())) if m else "EEE Demo"
     return page.replace(ROOT, LOADER.replace("%%TITLE%%", title) + ROOT)
 
 

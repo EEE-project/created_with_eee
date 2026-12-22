@@ -24,9 +24,9 @@ def _(lang_sel, mo):
     )
     back_url = parent_back_url(f"{_ROOT}/index.tsv")
     eee_topbar(mo, back_url=back_url, lang=lang_sel.value, titles={
-        "ru": "Νέα Ελληνικά", "el": "Νέα Ελληνικά", "en": "Modern Greek",
+        "ru": "Новогреческий", "el": "Νέα Ελληνικά", "en": "Modern Greek",
     }, parent_titles={
-        "ru": "EEE", "el": "EEE", "en": "EEE",
+        "ru": "EEE Demo", "el": "EEE Demo", "en": "EEE Demo",
     }, style="index", ga_config=cfg.ga_config(), same_window=True)
     return (cfg,)
 
@@ -42,7 +42,7 @@ def _(lang_sel, mo):
 def _(lang_sel, mo):
     from eee_project.notebook_utils import eee_index_header
     eee_index_header(mo, lang_sel.value, {
-        "ru": ("Νέα Ελληνικά", "Курсы современного греческого языка"),
+        "ru": ("Новогреческий", "Интерактивные конспекты курса современного греческого языка"),
         "el": ("Νέα Ελληνικά", "Μαθήματα σύγχρονης ελληνικής γλώσσας"),
         "en": ("Modern Greek", "Modern Greek language courses"),
     })

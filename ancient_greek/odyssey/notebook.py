@@ -28,7 +28,7 @@ def _(lang_sel, mo):
         "en": "Odyssey with Homer",
         "el": "Οδύσσεια με τον Όμηρο",
     }, parent_titles={
-        "ru": "Αρχαία Ελληνικά", "el": "Αρχαία Ελληνικά", "en": "Ancient Greek",
+        "ru": "Древнегреческий", "el": "Αρχαία Ελληνικά", "en": "Ancient Greek",
     }, style="index", ga_config=cfg.ga_config(), same_window=True)
     return (cfg,)
 
@@ -44,7 +44,7 @@ def _(lang_sel, mo):
 def _(lang_sel, mo):
     from eee_project.notebook_utils import eee_index_header
     eee_index_header(mo, lang_sel.value, {
-        "ru": ("Одиссея с Гомером", "Αρχαία Ελληνικά"),
+        "ru": ("Одиссея с Гомером", "Древнегреческий"),
         "el": ("Οδύσσεια με τον Όμηρο", "Αρχαία Ελληνικά"),
         "en": ("Odyssey with Homer", "Ancient Greek"),
     })

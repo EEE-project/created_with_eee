@@ -11,7 +11,7 @@
 import marimo
 
 __generated_with = "0.23.13"
-app = marimo.App(width="medium", app_title="Palaestra — Lesson 7 · 01.07.2026: The Imperative and Ch. II Verbs")
+app = marimo.App(width="medium", app_title="Ancient Greek, Beginner Level — Lesson 7 · 01.07.2026: The Imperative and Ch. II Verbs")
 
 
 @app.cell(hide_code=True)
@@ -23,7 +23,7 @@ def _(lang_sel, mo):
         f"{_ROOT}/ancient_greek/palaestra/ancient_greek.2026.summer/index.tsv",
         ga=f"{_ROOT}/ga.json",
     )
-    _TITLES = {"ru": "Palaestra", "en": "", "el": ""}
+    _TITLES = {"ru": "Древнегреческий язык, начальный уровень", "en": "", "el": ""}
     eee_topbar(mo, back_url=cfg.index_url(), lang=lang_sel.value, titles=_TITLES,
                ga_config=cfg.ga_config(), same_window=True, page_titles=cfg.page_titles(_TITLES, "2026_07_01/"))
     return (cfg,)
@@ -40,7 +40,7 @@ def _(bridge, lang_sel, mo):
 def _(lang_sel, mo):
     mo.md({"ru": r"""
     # Δίδαγμα 7 · Κεφάλαιον II
-    **Palaestra — Древнегреческий язык, начальный уровень — Лето 2026**
+    **Древнегреческий язык, начальный уровень — Palaestra · Лето 2026**
     """, "en": "", "el": ""}[lang_sel.value])
     return
 

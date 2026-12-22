@@ -24,9 +24,9 @@ def _(lang_sel, mo):
     )
     back_url = parent_back_url(f"{_ROOT}/modern_greek/index.tsv")
     eee_topbar(mo, back_url=back_url, lang=lang_sel.value, titles={
-        "ru": "Ελληνικά Β1", "el": "Ελληνικά Β1", "en": "Ελληνικά Β1",
+        "ru": "Уроки современного греческого языка", "el": "Μαθήματα σύγχρονων ελληνικών", "en": "Modern Greek language lessons",
     }, parent_titles={
-        "ru": "Νέα Ελληνικά", "el": "Νέα Ελληνικά", "en": "Modern Greek",
+        "ru": "Новогреческий", "el": "Νέα Ελληνικά", "en": "Modern Greek",
     }, style="index", ga_config=cfg.ga_config(), same_window=True)
     return (cfg,)
 
@@ -42,9 +42,9 @@ def _(lang_sel, mo):
 def _(lang_sel, mo):
     from eee_project.notebook_utils import eee_index_header
     eee_index_header(mo, lang_sel.value, {
-        "ru": ("Ελληνικά Β1 — Интерактивные конспекты", "Уроки современного греческого языка"),
-        "el": ("Ελληνικά Β1 — Διαδραστικά Τετράδια", "Μαθήματα σύγχρονων ελληνικών"),
-        "en": ("Ελληνικά Β1 — Interactive Notebooks", "Modern Greek language lessons"),
+        "ru": ("Уроки современного греческого языка", "Β1 — Интерактивные конспекты"),
+        "el": ("Μαθήματα σύγχρονων ελληνικών", "Β1 — Διαδραστικά Τετράδια"),
+        "en": ("Modern Greek language lessons", "Β1 — Interactive Notebooks"),
     }, lang_fallback="en")
     return
 

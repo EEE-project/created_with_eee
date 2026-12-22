@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function() {
 HUBS = {
     "root": {
         "tsv": "index.tsv", "parent_tsv": None, "out": ".",
-        "titles": {"ru": "EEE", "el": "EEE", "en": "EEE"}, "parent_titles": None,
+        "titles": {"ru": "EEE Demo", "el": "EEE Demo", "en": "EEE Demo"}, "parent_titles": None,
         "index_header": {
             "ru": ("Курсы греческого языка", "Интерактивные тетради"),
             "el": ("Μαθήματα ελληνικής γλώσσας", "Διαδραστικά Τετράδια"),
@@ -65,10 +65,10 @@ HUBS = {
     },
     "ancient_greek": {
         "tsv": "ancient_greek/index.tsv", "parent_tsv": "index.tsv", "out": "ancient_greek",
-        "titles": {"ru": "Αρχαία Ελληνικά", "el": "Αρχαία Ελληνικά", "en": "Ancient Greek"},
-        "parent_titles": {"ru": "EEE", "el": "EEE", "en": "EEE"},
+        "titles": {"ru": "Древнегреческий", "el": "Αρχαία Ελληνικά", "en": "Ancient Greek"},
+        "parent_titles": {"ru": "EEE Demo", "el": "EEE Demo", "en": "EEE Demo"},
         "index_header": {
-            "ru": ("Αρχαία Ελληνικά", "Курсы древнегреческого языка"),
+            "ru": ("Древнегреческий", "Курсы древнегреческого языка"),
             "el": ("Αρχαία Ελληνικά", "Μαθήματα αρχαίας ελληνικής γλώσσας"),
             "en": ("Ancient Greek", "Ancient Greek language courses"),
         },
@@ -76,10 +76,10 @@ HUBS = {
     },
     "modern_greek": {
         "tsv": "modern_greek/index.tsv", "parent_tsv": "index.tsv", "out": "modern_greek",
-        "titles": {"ru": "Νέα Ελληνικά", "el": "Νέα Ελληνικά", "en": "Modern Greek"},
-        "parent_titles": {"ru": "EEE", "el": "EEE", "en": "EEE"},
+        "titles": {"ru": "Новогреческий", "el": "Νέα Ελληνικά", "en": "Modern Greek"},
+        "parent_titles": {"ru": "EEE Demo", "el": "EEE Demo", "en": "EEE Demo"},
         "index_header": {
-            "ru": ("Νέα Ελληνικά", "Курсы современного греческого языка"),
+            "ru": ("Новогреческий", "Интерактивные конспекты курса современного греческого языка"),
             "el": ("Νέα Ελληνικά", "Μαθήματα σύγχρονης ελληνικής γλώσσας"),
             "en": ("Modern Greek", "Modern Greek language courses"),
         },
@@ -90,7 +90,7 @@ HUBS = {
         "parent_tsv": "modern_greek/index.tsv",
         "out": "modern_greek/b1greeklanguageandculture",
         "titles": {"ru": "B1: Греческий язык и культура", "el": "B1: Ελληνική Γλώσσα και Πολιτισμός", "en": "B1: Greek Language and Culture"},
-        "parent_titles": {"ru": "Νέα Ελληνικά", "el": "Νέα Ελληνικά", "en": "Modern Greek"},
+        "parent_titles": {"ru": "Новогреческий", "el": "Νέα Ελληνικά", "en": "Modern Greek"},
         "index_header": {
             "ru": ("B1: Греческий язык и культура", "Курс по истории и культуре Греции"),
             "el": ("B1: Ελληνική Γλώσσα και Πολιτισμός", "Μάθημα ιστορίας και πολιτισμού της Ελλάδας"),
@@ -102,9 +102,9 @@ HUBS = {
         "tsv": "ancient_greek/odyssey/index.tsv", "parent_tsv": "ancient_greek/index.tsv",
         "out": "ancient_greek/odyssey",
         "titles": {"ru": "Одиссея с Гомером", "en": "Odyssey with Homer", "el": "Οδύσσεια με τον Όμηρο"},
-        "parent_titles": {"ru": "Αρχαία Ελληνικά", "el": "Αρχαία Ελληνικά", "en": "Ancient Greek"},
+        "parent_titles": {"ru": "Древнегреческий", "el": "Αρχαία Ελληνικά", "en": "Ancient Greek"},
         "index_header": {
-            "ru": ("Одиссея с Гомером", "Αρχαία Ελληνικά"),
+            "ru": ("Одиссея с Гомером", "Древнегреческий"),
             "el": ("Οδύσσεια με τον Όμηρο", "Αρχαία Ελληνικά"),
             "en": ("Odyssey with Homer", "Ancient Greek"),
         },
@@ -114,8 +114,8 @@ HUBS = {
         "tsv": "ancient_greek/palaestra/ancient_greek.2026.summer/index.tsv",
         "parent_tsv": "ancient_greek/index.tsv",
         "out": "ancient_greek/palaestra/ancient_greek.2026.summer",
-        "titles": {"ru": "Палестра", "en": "Palaestra", "el": "Παλαίστρα"},
-        "parent_titles": {"ru": "Αρχαία Ελληνικά", "el": "Αρχαία Ελληνικά", "en": "Ancient Greek"},
+        "titles": {"ru": "Древнегреческий язык, начальный уровень", "en": "Ancient Greek, Beginner Level", "el": "Αρχαία Ελληνικά, Επίπεδο Αρχαρίων"},
+        "parent_titles": {"ru": "Древнегреческий", "el": "Αρχαία Ελληνικά", "en": "Ancient Greek"},
         "index_header": {
             "ru": ("Древнегреческий язык, начальный уровень", "Palaestra · Лето 2026"),
             "en": ("Ancient Greek, Beginner Level", "Palaestra · Summer 2026"),
@@ -126,12 +126,12 @@ HUBS = {
     "ellinika_b": {
         "tsv": "modern_greek/ellinika_b/index.tsv", "parent_tsv": "modern_greek/index.tsv",
         "out": "modern_greek/ellinika_b",
-        "titles": {"ru": "Ελληνικά Β1", "el": "Ελληνικά Β1", "en": "Ελληνικά Β1"},
-        "parent_titles": {"ru": "Νέα Ελληνικά", "el": "Νέα Ελληνικά", "en": "Modern Greek"},
+        "titles": {"ru": "Уроки современного греческого языка", "el": "Μαθήματα σύγχρονων ελληνικών", "en": "Modern Greek language lessons"},
+        "parent_titles": {"ru": "Новогреческий", "el": "Νέα Ελληνικά", "en": "Modern Greek"},
         "index_header": {
-            "ru": ("Ελληνικά Β1 — Интерактивные конспекты", "Уроки современного греческого языка"),
-            "el": ("Ελληνικά Β1 — Διαδραστικά Τετράδια", "Μαθήματα σύγχρονων ελληνικών"),
-            "en": ("Ελληνικά Β1 — Interactive Notebooks", "Modern Greek language lessons"),
+            "ru": ("Уроки современного греческого языка", "Β1 — Интерактивные конспекты"),
+            "el": ("Μαθήματα σύγχρονων ελληνικών", "Β1 — Διαδραστικά Τετράδια"),
+            "en": ("Modern Greek language lessons", "Β1 — Interactive Notebooks"),
         },
         "footer_lang": None,
     },

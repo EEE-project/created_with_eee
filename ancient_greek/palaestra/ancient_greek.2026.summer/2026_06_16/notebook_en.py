@@ -11,7 +11,7 @@
 import marimo
 
 __generated_with = "0.23.13"
-app = marimo.App(width="medium", app_title="Palaestra — Lesson 3 · 16.06.2026: Verbs and Syntax")
+app = marimo.App(width="medium", app_title="Ancient Greek, Beginner Level — Lesson 3 · 16.06.2026: Verbs and Syntax")
 
 
 @app.cell(hide_code=True)
@@ -23,7 +23,7 @@ def _(lang_sel, mo):
         f"{_ROOT}/ancient_greek/palaestra/ancient_greek.2026.summer/index.tsv",
         ga=f"{_ROOT}/ga.json",
     )
-    _TITLES = {"ru": "", "en": "Palaestra", "el": ""}
+    _TITLES = {"ru": "", "en": "Ancient Greek, Beginner Level", "el": ""}
     eee_topbar(mo, back_url=cfg.index_url(), lang=lang_sel.value, titles=_TITLES,
                ga_config=cfg.ga_config(), same_window=True, page_titles=cfg.page_titles(_TITLES, "2026_06_16/"))
     return (cfg,)
@@ -40,7 +40,7 @@ def _(bridge, lang_sel, mo):
 def _(lang_sel, mo):
     mo.md({"ru": "", "en": r"""
     # Δίδαγμα 3
-    **Palaestra — Ancient Greek, beginner level — Summer 2026**
+    **Ancient Greek, Beginner Level — Palaestra · Summer 2026**
     """, "el": ""}[lang_sel.value])
     return
 

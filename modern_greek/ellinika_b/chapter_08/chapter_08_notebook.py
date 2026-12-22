@@ -11,7 +11,7 @@
 import marimo
 
 __generated_with = "0.23.16"
-app = marimo.App(width="medium", html_head_file="head.html", app_title="Ελληνικά Β1 — Chapter 8: Weather is Changeable")
+app = marimo.App(width="medium", html_head_file="head.html", app_title="Modern Greek language lessons — Chapter 8: Weather is Changeable")
 
 
 @app.cell(hide_code=True)
@@ -24,7 +24,7 @@ def _(language_selector, mo):
         ga=f"{_ROOT}/ga.json",
     )
     _TITLES = {
-        "ru": "Ελληνικά Β1", "el": "Ελληνικά Β1", "en": "Ελληνικά Β1",
+        "ru": "Уроки современного греческого языка", "el": "Μαθήματα σύγχρονων ελληνικών", "en": "Modern Greek language lessons",
     }
     eee_topbar(mo, back_url=_cfg.index_url(), lang=language_selector.value, titles=_TITLES,
                page_titles=_cfg.page_titles(_TITLES, "chapter_08/"), ga_config=_cfg.ga_config(), same_window=True)

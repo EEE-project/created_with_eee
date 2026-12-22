@@ -24,11 +24,11 @@ def _(lang_sel, mo):
     )
     back_url = parent_back_url(f"{_ROOT}/ancient_greek/index.tsv")
     eee_topbar(mo, back_url=back_url, lang=lang_sel.value, titles={
-        "ru": "Палестра",
-        "en": "Palaestra",
-        "el": "Παλαίστρα",
+        "ru": "Древнегреческий язык, начальный уровень",
+        "en": "Ancient Greek, Beginner Level",
+        "el": "Αρχαία Ελληνικά, Επίπεδο Αρχαρίων",
     }, parent_titles={
-        "ru": "Αρχαία Ελληνικά", "el": "Αρχαία Ελληνικά", "en": "Ancient Greek",
+        "ru": "Древнегреческий", "el": "Αρχαία Ελληνικά", "en": "Ancient Greek",
     }, style="index", ga_config=cfg.ga_config(), same_window=True)
     return (cfg,)
 

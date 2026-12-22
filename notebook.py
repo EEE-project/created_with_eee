@@ -22,7 +22,7 @@ def _(lang_sel, mo):
         ga=f"{_ROOT}/ga.json",
     )
     eee_topbar(mo, back_url=None, lang=lang_sel.value, titles={
-        "ru": "EEE", "el": "EEE", "en": "EEE",
+        "ru": "EEE Demo", "el": "EEE Demo", "en": "EEE Demo",
     }, style="index", ga_config=cfg.ga_config(), same_window=True)
     return (cfg,)
 
