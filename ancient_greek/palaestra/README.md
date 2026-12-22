@@ -58,8 +58,8 @@ Each lesson directory contains:
 
 ```
 notebook.py            ← main interactive notebook
-verbs.tsv              ← vocabulary (Word + Translation)
-nouns.tsv              ← same format
+verbs_ru.tsv, verbs_en.tsv, verbs_el.tsv  ← vocabulary (Word + Translation), one file per language
+nouns_ru.tsv, nouns_en.tsv, nouns_el.tsv  ← same format
 *.pdf                  ← handouts referenced in the homework cell
 ```
 

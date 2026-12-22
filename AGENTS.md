@@ -55,7 +55,7 @@ and, in a local run of `2026_06_22`, in 2 of 7 scroll steps at 700 and at 830 px
 (measured on 2026-11-09 with `marimo run`).
 
 To change the order, move whole cells and do not edit their code. `make check-lesson-order` (`tools/check-lesson-order.py`) fails a lesson that breaks the order. After a move in a lesson with per-language files
-(every Odyssey lesson has them), make the files again: `python -m eee_project.split_lesson` refuses to overwrite, so run it on a copy of `notebook.py` in an empty folder and copy the three `notebook_<language>.py` files back.
+(every Odyssey and Palaestra lesson has them), make the files again: `python -m eee_project.split_lesson` refuses to overwrite, so run it on a copy of `notebook.py` in an empty folder and copy the three `notebook_<language>.py` files back.
 
 ## Vocabulary TSVs
 
@@ -166,8 +166,8 @@ course, or that course's pages will silently fall out of the shared
 persistence.
 
 Already wired (checked 2026-10-21): `ellinika_b`, `b1greeklanguageandculture`
-(kapodistrias, zorba, kavafis_ithaki) and all 8 Odyssey lessons. All 10
-Palaestra lessons still use a plain, non-persisted dropdown.
+(kapodistrias, zorba, kavafis_ithaki) and all 8 Odyssey lessons. The 10
+Palaestra lessons (checked 2026-12-22) use the same wiring.
 
 ## The choices on a language change
 

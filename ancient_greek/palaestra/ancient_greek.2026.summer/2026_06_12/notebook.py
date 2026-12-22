@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "marimo>=0.25.1",
-#     "eee-project>=1.9.0",
+#     "eee-project>=1.28.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 # ]
 # ///
@@ -10,11 +10,11 @@
 import marimo
 
 __generated_with = "0.23.13"
-app = marimo.App(width="medium", app_title="Palaestra — Занятие 2 · 12.06.2026: Ударения и просодия")
+app = marimo.App(width="medium", app_title="Palaestra — Lesson 2 · 12.06.2026: Accents and Prosody")
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _(lang_sel, mo):
     from eee_project import ConfigStore, eee_topbar
     _ROOT = "https://codeberg.org/EEE-project/created_with_eee/raw/branch/main"
     cfg = ConfigStore.from_file_or_url(
@@ -22,23 +22,37 @@ def _(mo):
         f"{_ROOT}/ancient_greek/palaestra/ancient_greek.2026.summer/index.tsv",
         ga=f"{_ROOT}/ga.json",
     )
-    eee_topbar(mo, back_url=cfg.index_url(), lang="ru", titles="Palaestra",
-               ga_config=cfg.ga_config(), same_window=True)
+    _TITLES = {"ru": "Palaestra", "en": "Palaestra", "el": "Παλαίστρα"}
+    eee_topbar(mo, back_url=cfg.index_url(), lang=lang_sel.value, titles=_TITLES,
+               ga_config=cfg.ga_config(), same_window=True, page_titles=cfg.page_titles(_TITLES, "2026_06_12/"))
     return (cfg,)
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    # Δίδαγμα 2
-    **Palaestra — Древнегреческий язык, начальный уровень — Лето 2026**
-    """)
+def _(bridge, lang_sel, mo):
+    from eee_project import language_picker
+    language_picker(mo, lang_sel, bridge)
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
+def _(lang_sel, mo):
+    mo.md({"ru": r"""
+    # Δίδαγμα 2
+    **Palaestra — Древнегреческий язык, начальный уровень — Лето 2026**
+    """, "en": r"""
+    # Δίδαγμα 2
+    **Palaestra — Ancient Greek, beginner level — Summer 2026**
+    """, "el": r"""
+    # Δίδαγμα 2
+    **Παλαίστρα — Αρχαία ελληνική γλώσσα, αρχάριο επίπεδο — Καλοκαίρι 2026**
+    """}[lang_sel.value])
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, mo):
+    mo.md({"ru": r"""
     ## ἡ προσῳδία · Система ударений
 
     Три знака ударения:
@@ -60,13 +74,57 @@ def _(mo):
     | облегч. на предпоследнем | **προπερισπώμενον** | ὁ κλ**ῆ**ρος, ὁ σ**ῖ**τος, ὁ ο**ἶ**κος |
 
     **Barytona** = все слова, у которых ударение **не на последнем** слоге (παροξύτονον, προπαροξύτονον, περισπώμενον, προπερισπώμενον).
-    """)
+    """, "en": r"""
+    ## ἡ προσῳδία · The accent system
+
+    Three accent signs:
+
+    | Sign | Name | When it is placed |
+    |:----:|------|-------------------|
+    | ´ | τόνος **ὀξύς** / acute | on any syllable |
+    | \` | τόνος **βαρύς** / grave | replaces the acute in ὀξύτονον before another accent |
+    | ˜ | τόνος **περισπώμενος** / circumflex | only on a **long** syllable |
+
+    Five accent positions (τόποι τοῦ τόνου):
+
+    | Position | ῥῆμα | Examples |
+    |---------|------|---------|
+    | acute on the last syllable | **ὀξύτονον** | ὁ ἀγρ**ό**ς, ὁ γεωργ**ό**ς |
+    | acute on the penultimate syllable | **παροξύτονον** | ὁ λ**ί**θος, ὁ π**ό**νος, τὸ δ**έ**νδρον |
+    | acute on the third syllable from the end | **προπαροξύτονον** | ὁ **ἄ**νθρωπος, τὸ θ**έ**ατρον |
+    | circumflex on the last syllable | **περισπώμενον** | πον**ῶ**, φ**ῶ**ς, π**ῦ**ρ |
+    | circumflex on the penultimate syllable | **προπερισπώμενον** | ὁ κλ**ῆ**ρος, ὁ σ**ῖ**τος, ὁ ο**ἶ**κος |
+
+    **Barytona** = all words whose accent is **not on the last** syllable (παροξύτονον, προπαροξύτονον, περισπώμενον, προπερισπώμενον).
+    """, "el": r"""
+    ## ἡ προσῳδία · Το σύστημα των τόνων
+
+    Τρία τονικά σημάδια:
+
+    | Σημάδι | Όνομα | Πότε μπαίνει |
+    |:----:|------|-------------------|
+    | ´ | τόνος **ὀξύς** / οξεία | σε οποιαδήποτε συλλαβή |
+    | \` | τόνος **βαρύς** / βαρεία | αντικαθιστά την οξεία στο ὀξύτονον πριν από άλλον τόνο |
+    | ˜ | τόνος **περισπώμενος** / περισπωμένη | μόνο σε **μακρά** συλλαβή |
+
+    Πέντε θέσεις του τόνου (τόποι τοῦ τόνου):
+
+    | Θέση | ρήμα | Παραδείγματα |
+    |---------|------|---------|
+    | οξεία στην τελευταία συλλαβή | **ὀξύτονον** | ὁ ἀγρ**ό**ς, ὁ γεωργ**ό**ς |
+    | οξεία στην παραλήγουσα | **παροξύτονον** | ὁ λ**ί**θος, ὁ π**ό**νος, τὸ δ**έ**νδρον |
+    | οξεία στην προπαραλήγουσα | **προπαροξύτονον** | ὁ **ἄ**νθρωπος, τὸ θ**έ**ατρον |
+    | περισπωμένη στην τελευταία συλλαβή | **περισπώμενον** | πον**ῶ**, φ**ῶ**ς, π**ῦ**ρ |
+    | περισπωμένη στην παραλήγουσα | **προπερισπώμενον** | ὁ κλ**ῆ**ρος, ὁ σ**ῖ**τος, ὁ ο**ἶ**κος |
+
+    **Βαρύτονα** = όλες οι λέξεις με τόνο **όχι στην τελευταία** συλλαβή (παροξύτονον, προπαροξύτονον, περισπώμενον, προπερισπώμενον).
+    """}[lang_sel.value])
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
+def _(lang_sel, mo):
+    mo.md({"ru": r"""
     ## μόρα · Количество звуков
 
     Кратких гласных — 2: **ε, ο** (1 мора).  Долгих — 2: **η = εε, ω = οο** (2 моры).
@@ -81,13 +139,43 @@ def _(mo):
     На **долгой** гласной:
     - **острое** (´) = акцент на **2-й море**: ώ = ο**ό** → γεωργ**ό**ς
     - **облегчённое** (˜) = акцент начинается с **1-й моры**: ῶ = **ό**ὸ → κλ**ῆ**ρος, φ**ῶ**ς
-    """)
+    """, "en": r"""
+    ## μόρα · Vowel quantity
+
+    Short vowels — 2: **ε, ο** (1 mora).  Long vowels — 2: **η = εε, ω = οο** (2 morae).
+
+    | | Short (1 μόρα) | Long (2 μόραι) |
+    |-|:---:|:---:|
+    | *o*-series | ο | ω = οο |
+    | *e*-series | ε | η = εε |
+
+    The others (α, ι, υ, diphthongs) — depending on the context; diphthongs = 2 morae.
+
+    On a **long** vowel:
+    - **acute** (´) = the accent on the **2nd mora**: ώ = ο**ό** → γεωργ**ό**ς
+    - **circumflex** (˜) = the accent starts on the **1st mora**: ῶ = **ό**ὸ → κλ**ῆ**ρος, φ**ῶ**ς
+    """, "el": r"""
+    ## μόρα · Η ποσότητα των φωνηέντων
+
+    Βραχέα φωνήεντα — 2: **ε, ο** (1 μόρα).  Μακρά φωνήεντα — 2: **η = εε, ω = οο** (2 μόρες).
+
+    | | Βραχέα (1 μόρα) | Μακρά (2 μόραι) |
+    |-|:---:|:---:|
+    | σειρά του *o* | ο | ω = οο |
+    | σειρά του *e* | ε | η = εε |
+
+    Τα υπόλοιπα (α, ι, υ, δίφθογγοι) — ανάλογα με τα συμφραζόμενα· οι δίφθογγοι = 2 μόρες.
+
+    Σε **μακρό** φωνήεν:
+    - **οξεία** (´) = ο τόνος στη **2η μόρα**: ώ = ο**ό** → γεωργ**ό**ς
+    - **περισπωμένη** (˜) = ο τόνος αρχίζει από την **1η μόρα**: ῶ = **ό**ὸ → κλ**ῆ**ρος, φ**ῶ**ς
+    """}[lang_sel.value])
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
+def _(lang_sel, mo):
+    mo.md({"ru": r"""
     ## τόνος βαρύς · Тупое ударение
 
     Тупое ударение (`) может появиться при трёх условиях одновременно:
@@ -102,13 +190,43 @@ def _(mo):
 
     *Пример:* **ἀναγιγνώσκω τὸ βιβλίον** — артикль τό перед ударным βιβλίον → τ**ὸ** βιβλίον.
     *Изолированно:* «дай мне τ**ό**» — острое остаётся.
-    """)
+    """, "en": r"""
+    ## τόνος βαρύς · Grave accent
+
+    The grave accent (`) can appear under three conditions at the same time:
+
+    1. **Only in place of the acute** — it replaces the acute, but not the circumflex
+    2. **Only in words of the type ὀξύτονον** — words that have the acute on the last syllable
+    3. **Only if the next word has its own accent**
+
+    | In isolation | In context |
+    |:---:|:---:|
+    | τ**ό** | τ**ὸ** βιβλίον |
+
+    *Example:* **ἀναγιγνώσκω τὸ βιβλίον** — the article τό before the accented word βιβλίον → τ**ὸ** βιβλίον.
+    *In isolation:* “give me τ**ό**” — the acute stays.
+    """, "el": r"""
+    ## τόνος βαρύς · Η βαρεία
+
+    Η βαρεία (`) μπορεί να εμφανιστεί υπό τρεις προϋποθέσεις ταυτόχρονα:
+
+    1. **Μόνο στη θέση της οξείας** — αντικαθιστά την οξεία, αλλά όχι την περισπωμένη
+    2. **Μόνο σε λέξεις τύπου ὀξύτονον** — λέξεις με οξεία στην τελευταία συλλαβή
+    3. **Μόνο αν η επόμενη λέξη έχει δικό της τόνο**
+
+    | Μεμονωμένα | Μέσα σε πρόταση |
+    |:---:|:---:|
+    | τ**ό** | τ**ὸ** βιβλίον |
+
+    *Παράδειγμα:* **ἀναγιγνώσκω τὸ βιβλίον** — το άρθρο τό πριν από τη λέξη βιβλίον που έχει τόνο → τ**ὸ** βιβλίον.
+    *Μεμονωμένα:* «δώσε μου τ**ό**» — η οξεία μένει.
+    """}[lang_sel.value])
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
+def _(lang_sel, mo):
+    mo.md({"ru": r"""
     ## Рецессивное ударение · Смещение при долгом окончании
 
     **У глаголов** ударение **рецессивное**: стремится стоять как можно дальше от конца.
@@ -132,13 +250,61 @@ def _(mo):
     | **ἄ**νθρωπος | на 3-м: -ος краткое |
     | **ἄ**νθρωποι | на 3-м: -οι в конце = краткое! |
     | ἀνθρώποις | на 2-м: -οις долгое → нельзя на 3-м |
-    """)
+    """, "en": r"""
+    ## Recessive accent · Shift with a long ending
+
+    **In verbs** the accent is **recessive**: it tends to stand as far from the end as possible.
+
+    | ὁριστική | προστακτική | Explanation |
+    |:---:|:---:|:---|
+    | ἀκο**ύ**ω | **ἄ**κουε | -ε is short → the accent can stand on the 3rd syllable from the end; -ου is long |
+    | ἀναγιγν**ώ**σκω | ἀναγ**ί**γνωσκε | -ε is short → the 3rd syllable from the end |
+
+    **Rule: the accent CANNOT stand on the 3rd syllable from the end when the final syllable is long.**
+
+    | Short ending | Long ending |
+    |:---:|:---:|
+    | τὸ θ**έ**ατρ**ον** | ἐν τῷ θε**ά**τρ**ῳ** |
+    | ὁ κλ**ῆ**ρ**ος** | ἐν τῷ κλ**ή**ρ**ῳ** |
+
+    In addition: **-οι / -αι at the very end of a word count as short** (for the accent only):
+
+    | Form | Accent |
+    |:---:|:---|
+    | **ἄ**νθρωπος | on the 3rd from the end: -ος is short |
+    | **ἄ**νθρωποι | on the 3rd from the end: -οι at the end = short! |
+    | ἀνθρώποις | on the 2nd from the end: -οις is long → not possible on the 3rd |
+    """, "el": r"""
+    ## Αναδρομικός τόνος · Μετατόπιση πριν από μακρά κατάληξη
+
+    **Στα ρήματα** ο τόνος είναι **αναδρομικός**: τείνει να βρίσκεται όσο γίνεται μακρύτερα από το τέλος.
+
+    | ὁριστική | προστακτική | Εξήγηση |
+    |:---:|:---:|:---|
+    | ἀκο**ύ**ω | **ἄ**κουε | -ε είναι βραχύ → ο τόνος μπορεί να μείνει στην 3η συλλαβή από το τέλος· -ου είναι μακρό |
+    | ἀναγιγν**ώ**σκω | ἀναγ**ί**γνωσκε | -ε είναι βραχύ → η 3η συλλαβή από το τέλος |
+
+    **Κανόνας: ο τόνος ΔΕΝ μπορεί να βρίσκεται στην 3η συλλαβή από το τέλος, όταν η τελική συλλαβή είναι μακρά.**
+
+    | Βραχεία κατάληξη | Μακρά κατάληξη |
+    |:---:|:---:|
+    | τὸ θ**έ**ατρ**ον** | ἐν τῷ θε**ά**τρ**ῳ** |
+    | ὁ κλ**ῆ**ρ**ος** | ἐν τῷ κλ**ή**ρ**ῳ** |
+
+    Επιπλέον: οι καταλήξεις **-οι / -αι στο απόλυτο τέλος της λέξης θεωρούνται βραχείες** (μόνο για τον τόνο):
+
+    | Τύπος | Τόνος |
+    |:---:|:---|
+    | **ἄ**νθρωπος | στην 3η από το τέλος: -ος είναι βραχύ |
+    | **ἄ**νθρωποι | στην 3η από το τέλος: -οι στο τέλος = βραχύ! |
+    | ἀνθρώποις | στη 2η από το τέλος: -οις είναι μακρό → δεν γίνεται στην 3η |
+    """}[lang_sel.value])
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
+def _(lang_sel, mo):
+    mo.md({"ru": r"""
     ## τὰ προκλιτικά · Проклитики
 
     Слова **без собственного ударения**, примыкающие к следующему:
@@ -150,13 +316,37 @@ def _(mo):
     | Частицы | **οὐ / οὐχ / οὐκ**, **εἰ**, **ὡς** |
 
     *Все остальные формы артикля (τοῦ, τῷ, τόν, τήν…) — с ударением.*
-    """)
+    """, "en": r"""
+    ## τὰ προκλιτικά · Proclitics
+
+    Words **without their own accent** that attach to the next word:
+
+    | Group | Words |
+    |--------|-------|
+    | Article (nom. sg. and pl., masc. and fem.) | **ὁ**, **οἱ**, **ἡ**, **αἱ** |
+    | Prepositions | **ἐκ / ἐξ**, **ἐν**, **εἰς** |
+    | Particles | **οὐ / οὐχ / οὐκ**, **εἰ**, **ὡς** |
+
+    *All the other forms of the article (τοῦ, τῷ, τόν, τήν…) have an accent.*
+    """, "el": r"""
+    ## τὰ προκλιτικά · Οι προκλιτικές λέξεις
+
+    Λέξεις **χωρίς δικό τους τόνο**, που προσκολλώνται στην επόμενη λέξη:
+
+    | Ομάδα | Λέξεις |
+    |--------|-------|
+    | Άρθρο (ονομ. ενικού και πληθυντικού, αρσ. και θηλ.) | **ὁ**, **οἱ**, **ἡ**, **αἱ** |
+    | Προθέσεις | **ἐκ / ἐξ**, **ἐν**, **εἰς** |
+    | Μόρια | **οὐ / οὐχ / οὐκ**, **εἰ**, **ὡς** |
+
+    *Όλες οι άλλες μορφές του άρθρου (τοῦ, τῷ, τόν, τήν…) έχουν τόνο.*
+    """}[lang_sel.value])
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
+def _(lang_sel, mo):
+    mo.md({"ru": r"""
     ## τὰ ἐγκλιτικά · Энклитики
 
     **Энклитики** теряют своё ударение, примыкая к предыдущему слову.
@@ -176,13 +366,53 @@ def _(mo):
     | **προπερισπώμενον**: οἶκος | οἶκ**ό**ς τις | οἶκ**ό**ς ἐστι |
 
     У проп.-оксит. и проперисп. слов появляется **дополнительное ударение** на последнем слоге.
-    """)
+    """, "en": r"""
+    ## τὰ ἐγκλιτικά · Enclitics
+
+    **Enclitics** lose their own accent when they attach to the previous word.
+
+    | εἰμί | τίς / τί |
+    |:---:|:---:|
+    | εἰμί, **ἐστί**, ἐσμέν, ἐστέ, **εἰσί(ν)** | τίς, τί |
+
+    **αἱ μεταβολαί** — the preceding word changes before an enclitic:
+
+    | Type of word | + τίς | + ἐστί |
+    |-----------|:-----:|:------:|
+    | ὀξύτονον: ἀγρός | ἀγρός τις | ἀγρός ἐστι |
+    | παροξύτονον: λίθος | λίθος τις | λίθος **ἐστί** |
+    | **προπαροξύτονον**: ἄνθρωπος | ἄνθρωπ**ό**ς τις | ἄνθρωπ**ό**ς ἐστι |
+    | περισπώμενον: φῶς | φῶς τι | φῶς ἐστι |
+    | **προπερισπώμενον**: οἶκος | οἶκ**ό**ς τις | οἶκ**ό**ς ἐστι |
+
+    In proparoxytone and properispomenon words, an **additional accent** appears on the last syllable.
+    """, "el": r"""
+    ## τὰ ἐγκλιτικά · Εγκλιτικές λέξεις
+
+    **Οι εγκλιτικές λέξεις** χάνουν τον δικό τους τόνο, όταν προσκολλώνται στην προηγούμενη λέξη.
+
+    | εἰμί | τίς / τί |
+    |:---:|:---:|
+    | εἰμί, **ἐστί**, ἐσμέν, ἐστέ, **εἰσί(ν)** | τίς, τί |
+
+    **αἱ μεταβολαί** — αλλαγές της προηγούμενης λέξης πριν από εγκλιτική λέξη:
+
+    | Τύπος λέξης | + τίς | + ἐστί |
+    |-----------|:-----:|:------:|
+    | ὀξύτονον: ἀγρός | ἀγρός τις | ἀγρός ἐστι |
+    | παροξύτονον: λίθος | λίθος τις | λίθος **ἐστί** |
+    | **προπαροξύτονον**: ἄνθρωπος | ἄνθρωπ**ό**ς τις | ἄνθρωπ**ό**ς ἐστι |
+    | περισπώμενον: φῶς | φῶς τι | φῶς ἐστι |
+    | **προπερισπώμενον**: οἶκος | οἶκ**ό**ς τις | οἶκ**ό**ς ἐστι |
+
+    Στις προπαροξύτονες και στις προπερισπώμενες λέξεις εμφανίζεται **πρόσθετος τόνος** στην τελευταία συλλαβή.
+    """}[lang_sel.value])
     return
 
 
 @app.cell(hide_code=True)
-def _(NB_REMOTE, mo):
-    mo.md(fr"""
+def _(lang_sel, NB_REMOTE, mo):
+    mo.md({"ru": fr"""
     ## τὸ δεύτερον προστεταγμένον · Домашнее задание
 
     Файл: [τόνος+λέξεις(προλεγόμενον).pdf]({NB_REMOTE}/τόνος+λέξεις(προλεγόμενον).pdf)
@@ -194,20 +424,55 @@ def _(NB_REMOTE, mo):
     5. **Задание 9** — антоним: δῆλόν ἐστιν ↔ ??? ἐστιν.
 
     ⚠️ Не подглядывайте в словари — задания проверяют понимание правил, а не правильность акцентов.
-    """)
+    """, "en": fr"""
+    ## τὸ δεύτερον προστεταγμένον · Homework
+
+    File: [τόνος+λέξεις(προλεγόμενον).pdf]({NB_REMOTE}/τόνος+λέξεις(προλεγόμενον).pdf)
+
+    1. **Task 1** — barytona: state which accent each word *can* have and which accent it *must* have.
+    2. **Task 2** — words with the accent on the last syllable: which *must* be ὀξύτονα, and which *can* be περισπώμενα?
+    3. **Task 3** — put the accent on the underlined syllable.
+    4. **Tasks 4–8** — fill in the gaps in the pairs ὁριστική ↔ προστακτική.
+    5. **Task 9** — antonym: δῆλόν ἐστιν ↔ ??? ἐστιν.
+
+    ⚠️ Do not look in dictionaries — the tasks check your understanding of the rules, not the correctness of the accents.
+    """, "el": fr"""
+    ## τὸ δεύτερον προστεταγμένον · Εργασία για το σπίτι
+
+    Αρχείο: [τόνος+λέξεις(προλεγόμενον).pdf]({NB_REMOTE}/τόνος+λέξεις(προλεγόμενον).pdf)
+
+    1. **Εργασία 1** — βαρύτονα: γράψτε τον τόνο που *μπορεί* να έχει κάθε λέξη και τον τόνο που *πρέπει* να έχει.
+    2. **Εργασία 2** — λέξεις με τόνο στην τελευταία συλλαβή: ποιες *πρέπει* να είναι ὀξύτονα και ποιες *μπορούν* να είναι περισπώμενα;
+    3. **Εργασία 3** — βάλτε τον τόνο στην υπογραμμισμένη συλλαβή.
+    4. **Εργασίες 4–8** — συμπληρώστε τα κενά στα ζεύγη ὁριστική ↔ προστακτική.
+    5. **Εργασία 9** — αντώνυμο: δῆλόν ἐστιν ↔ ??? ἐστιν.
+
+    ⚠️ Μην κοιτάτε τα λεξικά — οι ασκήσεις ελέγχουν την κατανόηση των κανόνων, όχι την ορθότητα των τόνων.
+    """}[lang_sel.value])
     return
 
 
 @app.cell(hide_code=True)
-def _(NB_REMOTE, mo):
-    mo.md(f"""
-    **Материалы занятия:** [Greek Letter Practice]({NB_REMOTE}/Greek%20Letter%20Practice%20-%20Vanguard%20Education.pdf) · [Прописи.pdf]({NB_REMOTE}/Прописи.pdf) · [τόνος+λέξεις(προλεγόμενον).pdf]({NB_REMOTE}/τόνος+λέξεις(προλεγόμενον).pdf)
-    """)
+def _(mo):
+    import eee_project as _eee
+    gu = _eee.GreekUtils(mo_module=mo, config=_eee.ANCIENT_GREEK)
+    return (gu,)
+
+
+@app.cell(hide_code=True)
+def _(gu, lang_sel, NB_REMOTE, mo):
+    mo.md({"ru": f"""
+    {gu.ui_label('lesson_materials_label', lang_sel.value)} [Greek Letter Practice]({NB_REMOTE}/Greek%20Letter%20Practice%20-%20Vanguard%20Education.pdf) · [Прописи.pdf]({NB_REMOTE}/Прописи.pdf) · [τόνος+λέξεις(προλεγόμενον).pdf]({NB_REMOTE}/τόνος+λέξεις(προλεγόμενον).pdf)
+    """, "en": f"""
+    {gu.ui_label('lesson_materials_label', lang_sel.value)} [Greek Letter Practice]({NB_REMOTE}/Greek%20Letter%20Practice%20-%20Vanguard%20Education.pdf) · [Writing practice.pdf]({NB_REMOTE}/Прописи.pdf) · [τόνος+λέξεις(προλεγόμενον).pdf]({NB_REMOTE}/τόνος+λέξεις(προλεγόμενον).pdf)
+    """, "el": f"""
+    {gu.ui_label('lesson_materials_label', lang_sel.value)} [Greek Letter Practice]({NB_REMOTE}/Greek%20Letter%20Practice%20-%20Vanguard%20Education.pdf) · [Ασκήσεις γραφής.pdf]({NB_REMOTE}/Прописи.pdf) · [τόνος+λέξεις(προλεγόμενον).pdf]({NB_REMOTE}/τόνος+λέξεις(προλεγόμενον).pdf)
+    """}[lang_sel.value])
     return
 
 
 @app.cell(hide_code=True)
-def _(cfg, mo):
+def _(lang_sel, cfg, mo):
     from eee_project import GreekUtils, ANCIENT_GREEK
     from eee_project.notebook_utils import eee_footer
     from pathlib import Path as _Path
@@ -222,7 +487,7 @@ def _(cfg, mo):
         _gu.ensure_file(_pdf, nb_dir=_Path(__file__).parent, remote_base=NB_REMOTE)
 
     _prev_url, _next_url = cfg.adjacent_urls("2026_06_12/")
-    eee_footer(mo, lang="ru", prev_url=_prev_url, next_url=_next_url, same_window=True)
+    eee_footer(mo, lang=lang_sel.value, prev_url=_prev_url, next_url=_next_url, same_window=True)
     return (NB_REMOTE,)
 
 
@@ -231,6 +496,25 @@ def _():
     import marimo as mo
 
     return (mo,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    from eee_project import language_bridge
+    # own cell, undisplayed: a cell that also displays/uses this would
+    # rerun (and reset the bridge) on every dependent re-render
+    bridge = language_bridge(mo)
+    return (bridge,)
+
+
+@app.cell(hide_code=True)
+def _(bridge, mo):
+    from eee_project import language_selector
+    # takes `bridge` as a parameter (not just via closure) so marimo
+    # reruns this cell -- rebuilding the dropdown with the persisted
+    # language -- the moment the browser's async localStorage read lands
+    lang_sel = language_selector(mo, bridge)
+    return (lang_sel,)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,448 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#     "marimo>=0.25.1",
+#     "pandas>=2.0",
+#     "eee-project>=1.28.0",
+#     "ancient-greek-backend-eee>=2.0.0",
+# ]
+# ///
+
+import marimo
+
+__generated_with = "0.23.13"
+app = marimo.App(width="medium", app_title="Palaestra — Lesson 3 · 16.06.2026: Verbs and Syntax")
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, mo):
+    from eee_project import ConfigStore, eee_topbar
+    _ROOT = "https://codeberg.org/EEE-project/created_with_eee/raw/branch/main"
+    cfg = ConfigStore.from_file_or_url(
+        __file__,
+        f"{_ROOT}/ancient_greek/palaestra/ancient_greek.2026.summer/index.tsv",
+        ga=f"{_ROOT}/ga.json",
+    )
+    _TITLES = {"ru": "", "en": "Palaestra", "el": ""}
+    eee_topbar(mo, back_url=cfg.index_url(), lang=lang_sel.value, titles=_TITLES,
+               ga_config=cfg.ga_config(), same_window=True, page_titles=cfg.page_titles(_TITLES, "2026_06_16/"))
+    return (cfg,)
+
+
+@app.cell(hide_code=True)
+def _(bridge, lang_sel, mo):
+    from eee_project import language_picker
+    language_picker(mo, lang_sel, bridge)
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, mo):
+    mo.md({"ru": "", "en": r"""
+    # Δίδαγμα 3
+    **Palaestra — Ancient Greek, beginner level — Summer 2026**
+    """, "el": ""}[lang_sel.value])
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, NB_REMOTE, mo):
+    mo.md({"ru": "", "en": fr"""
+    ## Homework check · τὸ πρῶτον προστεταγμένον
+
+    File: [homework+enclitics+notes.pdf]({NB_REMOTE}/дз+энклитики+заметки.pdf)
+
+    **Tasks 1–3** — accents in barytona, oxytona/perispomena, on the underlined syllable.
+
+    **Tasks 4–8** — ὁριστική ↔ προστακτική:
+
+    | ὁριστική | (σύ) | (ὑμεῖς) |
+    |:---------|:----:|:-------:|
+    | ἀναγιγνώσκω | ἀναγίγνωσκε! | ἀναγιγνώσκετε! |
+    | ἀκούω | ἄκουε! | ἀκούετε! |
+    | παύω | παῦε! | παύετε! |
+    | λέγω | λέγε! | λέγετε! |
+    | καταλαμβάνω | καταλάμβανε! | καταλαμβάνετε! |
+
+    The accent is recessive: a short ending → the 3rd syllable from the end; a long ending → the 2nd from the end.
+
+    εὖ / ὀρθῶς / καλῶς λέγεις, ἀναγιγνώσκεις… — good, you speak correctly, you read…
+
+    **Task 9** — antonym: δῆλόν ἐστιν ↔ **ἄδηλόν ἐστιν**
+    """, "el": ""}[lang_sel.value])
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, mo):
+    mo.md({"ru": "", "en": r"""
+    ## Ο ΔΙΚΑΙΟΠΟΛΙΣ (α) · Athenaze, Capitolo I, p. 3
+
+    Δικαιόπολις Ἀθηναῖός ἐστιν· οἰκεῖ δὲ ὁ Δικαιόπολις οὐκ ἐν ταῖς Ἀθήναις ἀλλὰ
+    ἐν τοῖς ἀγροῖς· αὐτουργὸς γάρ ἐστιν.
+
+    Γεωργεῖ οὖν τὸν κλῆρον καὶ πονεῖ ἐν τοῖς ἀγροῖς. Χαλεπὸς δέ ἐστιν ὁ βίος· ὁ
+    γὰρ κλῆρός ἐστι μικρός, μακρὸς δὲ ὁ πόνος. Ἀεὶ οὖν πονεῖ ὁ Δικαιόπολις καὶ
+    πολλάκις στενάζει καὶ λέγει· “Ὦ Ζεῦ, χαλεπὸς ἐστιν ὁ βίος· ἀπέραντος γάρ
+    ἐστιν ὁ πόνος, μικρὸς δὲ ὁ κλῆρος καὶ οὐ πολὺν σῖτον παρέχει.”
+
+    Ἀλλὰ ἰσχυρός ἐστιν ὁ ἄνθρωπος καὶ ἄοκνος· πολλάκις οὖν χαίρει· ἐλεύθερος
+    γάρ ἐστι καὶ αὐτουργός· φιλεῖ δὲ τὸν οἶκον. Καλὸς γάρ ἐστιν ὁ κλῆρος καὶ
+    σῖτον παρέχει οὐ πολὺν ἀλλὰ ἱκανόν.
+    """, "el": ""}[lang_sel.value])
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, mo):
+    mo.md({"ru": "", "en": r"""
+    ## αἱ μεταβολαί · Changes with enclitics
+
+    An enclitic attaches to the previous word; some types get an additional accent:
+
+    | Type | + τίς | + ἐστί |
+    |:----|:-----:|:------:|
+    | ὀξύτονον: ἀγρός | ἀγρός τις | ἀγρός ἐστι |
+    | **παροξύτονον**: λίθος | λίθος τις | λίθος **ἐστί** |
+    | **προπαροξύτονον**: ἄνθρωπος | ἄνθρωπ**ό**ς τις | ἄνθρωπ**ό**ς ἐστι |
+    | περισπώμενον: φῶς | φῶς τι | φῶς ἐστι |
+    | **προπερισπώμενον**: οἶκος | οἶκ**ό**ς τις | οἶκ**ό**ς ἐστι |
+
+    Chain of proclitics and enclitics: εἴ τίς ποτέ μοι εἶπε…
+
+    φῶς = φόος (← φο + ος = 2 morae → περισπώμενον not on the 2nd from the end — a special case)
+    """, "el": ""}[lang_sel.value])
+    return
+
+
+@app.cell(hide_code=True)
+def _(NB_DIR, NB_REMOTE, gu):
+    for _pdf in (
+        'Athenaze_1_vocabula.pdf',
+        'κεφ_Ι(0,5)_ἀσκήματα.pdf',
+        'энклитики+немного_алфавита_и_практики_письма.pdf',
+        'дз+энклитики+заметки.pdf',
+    ):
+        gu.ensure_file(_pdf, nb_dir=NB_DIR, remote_base=NB_REMOTE)
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, NB_DIR, NB_REMOTE, gu, mo):
+    _verbs = gu.load_vocab_table(f"verbs_{lang_sel.value}.tsv", nb_dir=NB_DIR, remote_base=NB_REMOTE)
+    _nouns = gu.load_vocab_table(f"nouns_{lang_sel.value}.tsv", nb_dir=NB_DIR, remote_base=NB_REMOTE)
+    _adj = gu.load_vocab_table(f"adjectives_{lang_sel.value}.tsv", nb_dir=NB_DIR, remote_base=NB_REMOTE)
+    mo.vstack([
+        mo.md({"ru": "", "en": "## Capitulum I · Athenaze vocabulary", "el": ""}[lang_sel.value]),
+        mo.md({"ru": "", "en": f"File: [Athenaze_1_vocabula.pdf]({NB_REMOTE}/Athenaze_1_vocabula.pdf)", "el": ""}[lang_sel.value]),
+        mo.md({"ru": "", "en": "**Verba (verbs):**", "el": ""}[lang_sel.value]),
+        mo.ui.table(_verbs, selection=None),
+        mo.md({"ru": "", "en": "**Nomina substantiva (nouns, 2nd declension):**", "el": ""}[lang_sel.value]),
+        mo.ui.table(_nouns, selection=None),
+        mo.md({"ru": "", "en": "**Nomina adjectiva (adjectives):**", "el": ""}[lang_sel.value]),
+        mo.ui.table(_adj, selection=None),
+        mo.md({"ru": "", "en": r"""
+    **Praepositiones · Adverbia · Coniunctiones:**
+
+    | | | |
+    |:--|:--|:--|
+    | πρός + acc. — to (ad) | ἀεί — always (semper) | ἀλλά — but (sed) |
+    | ἐκ + gen. — out of (ex) | μάλα — very (valde) | γάρ — because, for (nam) |
+    | ἐν + dat. — in, where? (in) | οὐ/οὐκ/οὐχ — not (non) | οὖν — therefore (ergo) |
+    | | οὐκέτι — no longer (iam non) | καί — and (et) |
+    | | πολλάκις — often (saepe) | ὦ — oh! (o!) |
+    | | τέλος — at last (tandem) | |
+
+    *Locutiones:* δι'ὀλίγου — after a short time · ἐν ταῖς Ἀθήναις — in Athens
+        """, "el": ""}[lang_sel.value]),
+    ])
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, NB_DIR, NB_REMOTE, gu):
+    VOCAB_WORDS = gu.load_vocab_tsv(
+        f"verbs_{lang_sel.value}.tsv", f"nouns_{lang_sel.value}.tsv", f"adjectives_{lang_sel.value}.tsv", f"particles_{lang_sel.value}.tsv",
+        nb_dir=NB_DIR, remote_base=NB_REMOTE,
+    )
+    return (VOCAB_WORDS,)
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, mo):
+    cv_c, set_cv_c = mo.state(None)
+    score_c, set_score_c = mo.state({'correct': 0, 'total': 0})
+    remaining_c, set_remaining_c = mo.state(None)
+    history_c, set_history_c = mo.state([])
+    future_c, set_future_c = mo.state([])
+    restore_entry_c, set_restore_entry_c = mo.state(None)
+    return (
+        cv_c,
+        future_c,
+        history_c,
+        remaining_c,
+        restore_entry_c,
+        score_c,
+        set_cv_c,
+        set_future_c,
+        set_history_c,
+        set_remaining_c,
+        set_restore_entry_c,
+        set_score_c,
+    )
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, set_cv_c, set_remaining_c, set_history_c, set_future_c, set_restore_entry_c, set_cv_w, set_remaining_w, set_history_w, set_future_w, set_restore_entry_w):
+    # A new language starts every quiz and drill again: a question or answer kept from the old language would show its old text.
+    _ = lang_sel.value  # the read makes the cell run on a switch; a parameter alone does not (marimo)
+    set_cv_c(None)
+    set_remaining_c(None)
+    set_history_c([])
+    set_future_c([])
+    set_restore_entry_c(None)
+    set_cv_w(None)
+    set_remaining_w(None)
+    set_history_w([])
+    set_future_w([])
+    set_restore_entry_w(None)
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, VOCAB_WORDS, cv_c, gu, history_c, remaining_c, restore_entry_c):
+    _ = cv_c()
+    answer_radio, next_btn_c, prev_btn_c = gu.word_quiz_widgets(
+        cv=cv_c(),
+        remaining=remaining_c(),
+        vocab=VOCAB_WORDS,
+        restore_entry=restore_entry_c(),
+        history_len=len(history_c()),
+        lang=lang_sel.value,
+    )
+    return answer_radio, next_btn_c, prev_btn_c
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, 
+    VOCAB_WORDS,
+    answer_radio,
+    cv_c,
+    future_c,
+    gu,
+    history_c,
+    next_btn_c,
+    prev_btn_c,
+    remaining_c,
+    restore_entry_c,
+    score_c,
+    set_cv_c,
+    set_future_c,
+    set_history_c,
+    set_remaining_c,
+    set_restore_entry_c,
+    set_score_c,
+):
+    gu.word_quiz_form(
+        cv_c, set_cv_c, remaining_c, set_remaining_c,
+        score_c, set_score_c, restore_entry_c, set_restore_entry_c,
+        history_c, set_history_c, future_c, set_future_c,
+        answer_radio, next_btn_c, prev_btn_c,
+        vocab=VOCAB_WORDS,
+        title={"ru": "", "en": '## Exercise 1 · Choose the word', "el": ""}[lang_sel.value],
+        lang=lang_sel.value,
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, mo):
+    cv_w, set_cv_w = mo.state(None)
+    score_w, set_score_w = mo.state({'correct': 0, 'total': 0})
+    remaining_w, set_remaining_w = mo.state(None)
+    history_w, set_history_w = mo.state([])
+    future_w, set_future_w = mo.state([])
+    restore_entry_w, set_restore_entry_w = mo.state(None)
+    return (
+        cv_w,
+        future_w,
+        history_w,
+        remaining_w,
+        restore_entry_w,
+        score_w,
+        set_cv_w,
+        set_future_w,
+        set_history_w,
+        set_remaining_w,
+        set_restore_entry_w,
+        set_score_w,
+    )
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, cv_w, gu, history_w, remaining_w, restore_entry_w):
+    _ = cv_w()
+    write_input_w, dia_w, check_btn_w, prev_btn_w, next_btn_w = gu.word_drill_widgets(
+        cv=cv_w(),
+        remaining=remaining_w(),
+        restore_entry=restore_entry_w(),
+        history_len=len(history_w()),
+        lang=lang_sel.value,
+    )
+    return check_btn_w, dia_w, next_btn_w, prev_btn_w, write_input_w
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, 
+    VOCAB_WORDS,
+    check_btn_w,
+    cv_w,
+    dia_w,
+    future_w,
+    gu,
+    history_w,
+    next_btn_w,
+    prev_btn_w,
+    remaining_w,
+    restore_entry_w,
+    score_w,
+    set_cv_w,
+    set_future_w,
+    set_history_w,
+    set_remaining_w,
+    set_restore_entry_w,
+    set_score_w,
+    write_input_w,
+):
+    gu.word_drill_form(
+        cv_w, set_cv_w, remaining_w, set_remaining_w,
+        score_w, set_score_w, restore_entry_w, set_restore_entry_w,
+        history_w, set_history_w, future_w, set_future_w,
+        write_input_w, dia_w, check_btn_w, prev_btn_w, next_btn_w,
+        vocab=VOCAB_WORDS,
+        title={"ru": "", "en": '## Exercise 2 · Write the Greek word', "el": ""}[lang_sel.value],
+        comment={"ru": "", "en": 'To type, use the **polytonic Greek keyboard** or the diacritic buttons below.<br>**How to use it:** press a diacritic button → type a vowel → the mark is applied. Press it again, or type a consonant, and the mark is removed. You can **combine several diacritic marks** (for example, a breathing mark + the accent before typing the letter → ἆ).', "el": ""}[lang_sel.value],
+        lang=lang_sel.value,
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, mo):
+    mo.md({"ru": "", "en": r"""
+    ## Questions and answers
+
+    **Τίς…; — Who?** → nominative case (ὀνομαστική):
+
+    > Τίς ἐστιν ὁ Ἀνδρέας; — ὁ Ἀνδρέας **διδάσκαλός** ἐστιν.
+    > Τίς ἐστιν ὁ Δ.; — ὁ Δ. **αὐτουργός** ἐστιν.
+
+    **Ποδαπός…; — From where? Of what nationality?** → nominative:
+
+    > Ποδαπός ἐστιν ὁ Ἀνδρέας; — ὁ Ἀνδρέας **Ῥῶσσός** / **Ἕλλην** / **Ῥωμαῖος** ἐστιν.
+    > (Ῥῶσσος ← Ῥωσία, Γερμανός ← Γερμανία, Ἀμερικανός ← Ἀμέρικα…)
+
+    **Ποῦ; — Where?** → **ἐν** + dative (δοτική):
+
+    > Ποῦ οἰκεῖ ὁ Δ.; — ὁ Δ. **ἐν τοῖς ἀγροῖς** οἰκεῖ.
+
+    **Διὰ τί; — Why?** → the particle **γάρ** in second place:
+
+    > Διὰ τί ὁ Δ. ἐν τοῖς ἀγροῖς οἰκεῖ; — αὐτουργὸς **γάρ** ἐστιν.
+
+    **Ἆρα…; — Really? (yes/no):**
+
+    > Ἆρα Ῥωμαῖός ἐστιν ὁ Δ.;
+    > Ναί, αὐτουργός ἐστιν. — Yes, he is a farmer.
+    > Οὐδαμῶς, οὐ Ῥωμαῖός ἐστιν, **ἀλλά** Ἀθηναῖος.
+
+    Particles stand **in second place** (Wackernagel's law): γάρ, οὖν.
+
+    *ἡ γὰρ σιωπὴ μαρτυρεῖ τὸ μὴ θελεῖν.* — For silence testifies to unwillingness.
+    """, "el": ""}[lang_sel.value])
+    return
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, NB_REMOTE, mo):
+    mo.md({"ru": "", "en": fr"""
+    ## τὸ δεύτερον προστεταγμένον · Homework
+
+    **1. Questions about Δικαιόπολις** — file: [κεφ\_Ι(0,5)\_ἀσκήματα.pdf]({NB_REMOTE}/κεφ_Ι(0,5)_ἀσκήματα.pdf)
+
+    Answer the questions (and write questions for the answers):
+    - Τίς ἐστιν ὁ Δικαιόπολις;
+    - Ποδαπός ἐστιν ὁ Δικαιόπολις;
+    - Ποῦ ὁ Δ. οὐκ οἰκεῖ; Ποῦ οἰκεῖ;
+    - Διὰ τί οἰκεῖ ὁ Δ. ἐν τοῖς ἀγροῖς;
+    - Ἆρα Ῥωμαῖός ἐστιν ὁ Δ.;
+
+    **2. Enclitics** — file: [enclitics+a little alphabet and writing practice.pdf]({NB_REMOTE}/энклитики+немного_алфавита_и_практики_письма.pdf)
+
+    Exercise 8: insert the enclitic and, if needed, correct the accents.
+    - A) the enclitic particle **τε**
+    - B) the enclitic form of the verb **ἐστί**
+
+    Alphabet exercise: put the words in alphabetical order (in small and capital letters).
+
+    **3. Vocabulary** — file: [Athenaze\_1\_vocabula.pdf]({NB_REMOTE}/Athenaze_1_vocabula.pdf)
+
+    Learn the words of Capitulum I (at least the verba and the nomina substantiva).
+    """, "el": ""}[lang_sel.value])
+    return
+
+
+@app.cell(hide_code=True)
+def _(gu, lang_sel, NB_REMOTE, mo):
+    mo.md({"ru": "", "en": f"""
+    {gu.ui_label('lesson_materials_label', lang_sel.value)} [homework+enclitics+notes.pdf]({NB_REMOTE}/дз+энклитики+заметки.pdf) · [κεφ\\_Ι(0,5)\\_ἀσκήματα.pdf]({NB_REMOTE}/κεφ_Ι(0,5)_ἀσκήματα.pdf) · [enclitics+a little alphabet and writing practice.pdf]({NB_REMOTE}/энклитики+немного_алфавита_и_практики_письма.pdf) · [Athenaze\\_1\\_vocabula.pdf]({NB_REMOTE}/Athenaze_1_vocabula.pdf)
+    """, "el": ""}[lang_sel.value])
+    return
+
+
+@app.cell(hide_code=True)
+def _(cfg, mo):
+    from eee_project import GreekUtils, ANCIENT_GREEK
+    from pathlib import Path as _Path
+    gu = GreekUtils(mo_module=mo, config=ANCIENT_GREEK)
+    NB_DIR = _Path(__file__).parent
+    NB_REMOTE = cfg.nb_remote("2026_06_16")
+    return NB_DIR, NB_REMOTE, gu
+
+
+@app.cell(hide_code=True)
+def _(lang_sel, cfg, mo):
+    from eee_project.notebook_utils import eee_footer
+    _prev_url, _next_url = cfg.adjacent_urls("2026_06_16/")
+    eee_footer(mo, lang=lang_sel.value, prev_url=_prev_url, next_url=_next_url, same_window=True)
+    return
+
+
+@app.cell(hide_code=True)
+def _():
+    import marimo as mo
+
+    return (mo,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    from eee_project import language_bridge
+    # own cell, undisplayed: a cell that also displays/uses this would
+    # rerun (and reset the bridge) on every dependent re-render
+    bridge = language_bridge(mo)
+    return (bridge,)
+
+
+@app.cell(hide_code=True)
+def _(bridge, mo):
+    from eee_project import language_selector
+    # takes `bridge` as a parameter (not just via closure) so marimo
+    # reruns this cell -- rebuilding the dropdown with the persisted
+    # language -- the moment the browser's async localStorage read lands
+    lang_sel = language_selector(mo, bridge, options={"English": "en"}, default="en")  # eee-split lang=en orig=language_selector(mo, bridge)
+    return (lang_sel,)
+
+
+if __name__ == "__main__":
+    app.run()

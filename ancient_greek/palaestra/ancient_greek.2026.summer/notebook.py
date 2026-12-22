@@ -34,9 +34,9 @@ def _(lang_sel, mo):
 
 
 @app.cell(hide_code=True)
-def _(lang_sel, mo):
+def _(bridge, lang_sel, mo):
     from eee_project import language_picker
-    language_picker(mo, lang_sel)
+    language_picker(mo, lang_sel, bridge)
     return
 
 
@@ -74,11 +74,16 @@ def _():
 
 @app.cell(hide_code=True)
 def _(mo):
-    lang_sel = mo.ui.dropdown(
-        options={"English": "en", "Русский": "ru", "Ελληνικά": "el"},
-        value="English",
-        label="🌐",
-    )
+    from eee_project import language_bridge
+    # own cell, undisplayed: a cell that displays this would reset the bridge
+    bridge = language_bridge(mo)
+    return (bridge,)
+
+
+@app.cell(hide_code=True)
+def _(bridge, mo):
+    from eee_project import language_selector
+    lang_sel = language_selector(mo, bridge)
     return (lang_sel,)
 
 

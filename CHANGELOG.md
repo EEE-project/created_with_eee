@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22
+- **Palaestra lessons in English and Greek, as well as Russian.** Each of the ten lessons has a language picker under the top bar, with Russian, English and Greek. A lesson opens in English unless you chose another language before, and the choice stays when you reload a lesson or open another lesson. A change of language starts the quizzes and drills of the lesson again. The browser tab shows the title in the chosen language. The published pages change at their next export. Affects the Palaestra lessons of 9 June to 10 July 2026.
+
 ## 2026-12-11
 - **Odyssey word tables: the regular form now appears beside the cut-off form.** In 16 cells of the verb and noun tables, the table showed only a cut-off or second-accent form. Each of these cells now shows the regular form first. A cut-off form stays last only where Homer has it for that cell. A cut-off form that does not fit is removed, and one form that Homer does not use is removed too. The 2nd singular aorist imperative of 'to fulfil' is added. Four verb cells also show the other generated forms of the same cell. Affects the Odyssey lessons of 1 June to 27 July 2026.
 - **Slide pictures of the Kapodistrias and Zorba lessons load from Codeberg.** The lesson no longer downloads each slide before it can show the page, so a slow Codeberg no longer holds up the lesson. Affects Kapodistrias 26_05_01, 26_05_08, 26_05_15 and 26_05_22, and Zorba 26_06_26, 26_07_10 and 26_07_17.
