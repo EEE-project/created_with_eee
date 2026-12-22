@@ -209,7 +209,8 @@
 ἄστυ:
   forms:
     APN:
-    - ἄστη
+    # ἄστεα: as in the Odyssey text; the regular ἄστη is not in it
+    - ἄστεα
     - ἄστε'
     NPN: ἄστεα
     VPN: ἄστεα

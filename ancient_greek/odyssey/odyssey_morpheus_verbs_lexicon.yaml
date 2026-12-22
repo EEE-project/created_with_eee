@@ -84,6 +84,7 @@
 δατέομαι:
   forms:
     AMI.1P:
+    # δασσάμεθα: generated, not in the Odyssey text
     - δασσάμεθα
     - δασσάμεθ'
 δηϊόω:
@@ -99,6 +100,7 @@
     - ἔσαν
     - ἦν
     PAI.1S:
+    # the elided form below also has an accented homonym, the verb 'go' (3.361, 3.367, 17.6)
     - εἰμί
     - εἴμ᾽
     PAP.APN: ἐόντα
@@ -133,7 +135,9 @@
   forms:
     IMI.1P:
     - ἐκείμεθα
+    - κείμεθα
     - κείμεθ᾽
+    # κείμεθα: generated present; the Odyssey has this spelling only as an imperfect (14.475)
     PMI.1P: κείμεθα
     PMI.3S: κεῖται
 λανθάνω:
@@ -149,8 +153,10 @@
 μήδομαι:
   forms:
     IMI.3P:
+    # μήδοντο: generated, not in the Odyssey text
     - μήδοντο
     - μήδονθ'
+    # μήδονται: generated, not in the Odyssey text
     PMI.3P: μήδονται
 μίγνυμι:
   forms:
@@ -179,7 +185,8 @@
 πατέομαι:
   forms:
     AMI.1P:
-    - πασάμεθα
+    # ἐπασσάμεθα: generated, not in the Odyssey text; only the elided form below is
+    - ἐπασσάμεθα
     - ἐπασσάμεθ'
     AMN: πάσασθαι
 πελάζω:
@@ -194,17 +201,21 @@
 τελέω:
   forms:
     AAI.1S:
+    - ἐτέλεσσα
+    # ἐτέλεσα and τέλεσσα: generated, not in the Odyssey text
     - ἐτέλεσα
     - τέλεσσα
-    - ἐτέλεσσα
     AAI.3S:
-    - ἐτέλεσε(ν)
-    - τέλεσσε(ν)
     - ἐτέλεσσε(ν)
+    # ἐτέλεσε(ν), τέλεσε(ν) and τέλεσσε(ν): generated, not in the Odyssey text
+    - ἐτέλεσε(ν)
+    - τέλεσε(ν)
+    - τέλεσσε(ν)
     - τέλεσ᾽
     AAD.2S:
     - τέλεσον
     PAO.3P: τελέοιεν
+    # τέλεσαι: generated, not in the Odyssey text
     AMD.2S: τέλεσαι
 τύπτω:
   forms:
@@ -232,6 +243,7 @@
 ἀφύσσω:
   forms:
     AMI.1P:
+    # ἀφυσσάμεθα and ἠφυσάμεθα: generated, not in the Odyssey text
     - ἀφυσσάμεθα
     - ἠφυσάμεθα
     - ἀφυσσάμεθ'
@@ -303,11 +315,9 @@
     AAP.NPM: ὀλέσαντες
     AAP.VPM: ὀλέσαντες
     AMI.3P:
-    - ὤλοντο
-    - ὀλέσαντο
-    - ὀλέσσαντο
     - ὄλοντο
-    - ὠλέσαντο
+    # ὤλοντο: generated, not in the Odyssey text; LSJ gives the middle aorist only as the second aorist
+    - ὤλοντο
     - ὤλονθ'
 ὄρνυμι:
   forms:
