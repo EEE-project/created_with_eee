@@ -43,8 +43,8 @@ def _(lang_sel, mo):
     from eee_project.notebook_utils import eee_index_header
     eee_index_header(mo, lang_sel.value, {
         "ru": ("Новогреческий", "Интерактивные конспекты курса современного греческого языка"),
-        "el": ("Νέα Ελληνικά", "Μαθήματα σύγχρονης ελληνικής γλώσσας"),
-        "en": ("Modern Greek", "Modern Greek language courses"),
+        "el": ("Νέα Ελληνικά", "Διαδραστικά τετράδια του μαθήματος σύγχρονης ελληνικής γλώσσας"),
+        "en": ("Modern Greek", "Interactive notebooks of the Modern Greek language course"),
     })
     return
 

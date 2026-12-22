@@ -80,8 +80,8 @@ HUBS = {
         "parent_titles": {"ru": "EEE Demo", "el": "EEE Demo", "en": "EEE Demo"},
         "index_header": {
             "ru": ("Новогреческий", "Интерактивные конспекты курса современного греческого языка"),
-            "el": ("Νέα Ελληνικά", "Μαθήματα σύγχρονης ελληνικής γλώσσας"),
-            "en": ("Modern Greek", "Modern Greek language courses"),
+            "el": ("Νέα Ελληνικά", "Διαδραστικά τετράδια του μαθήματος σύγχρονης ελληνικής γλώσσας"),
+            "en": ("Modern Greek", "Interactive notebooks of the Modern Greek language course"),
         },
         "footer_lang": None,
     },
