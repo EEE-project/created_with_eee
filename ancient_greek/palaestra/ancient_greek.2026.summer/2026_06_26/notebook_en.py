@@ -3,7 +3,7 @@
 # dependencies = [
 #     "marimo>=0.25.1",
 #     "pandas>=2.0",
-#     "eee-project>=1.28.0",
+#     "eee-project>=1.32.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 # ]
 # ///
@@ -372,7 +372,7 @@ def _(lang_sel,
         write_input_w, dia_w, check_btn_w, prev_btn_w, next_btn_w,
         vocab=VOCAB_WORDS,
         title={"ru": "", "en": '## Exercise 2 · Write the Greek word', "el": ""}[lang_sel.value],
-        comment={"ru": "", "en": 'To type, use the **polytonic Greek keyboard** or the diacritic buttons below.<br>**How to use it:** press a diacritic button → type a vowel → the mark is applied. Press it again, or type a consonant, and the mark is removed.', "el": ""}[lang_sel.value],
+        comment={"ru": "", "en": 'To type, use the **polytonic Greek keyboard** or the diacritic buttons below (press «Diacritics buttons» to show them).<br>**How to use it:** press a diacritic button → type a vowel → the mark is applied. Press it again, or type a consonant, and the mark is removed.', "el": ""}[lang_sel.value],
         lang=lang_sel.value,
     )
     return
@@ -696,7 +696,7 @@ def _(lang_sel,
         write_input_aw, dia_aw, check_btn_aw, prev_btn_aw, next_btn_aw,
         vocab=VOCAB_ALL,
         title={"ru": "", "en": '## Exercise 5 · Write the Greek word', "el": ""}[lang_sel.value],
-        comment={"ru": "", "en": 'To type, use the **polytonic Greek keyboard** or the diacritic buttons below.<br>**How to use it:** press a diacritic button → type a vowel → the mark is applied. Press it again, or type a consonant, and the mark is removed.', "el": ""}[lang_sel.value],
+        comment={"ru": "", "en": 'To type, use the **polytonic Greek keyboard** or the diacritic buttons below (press «Diacritics buttons» to show them).<br>**How to use it:** press a diacritic button → type a vowel → the mark is applied. Press it again, or type a consonant, and the mark is removed.', "el": ""}[lang_sel.value],
         lang=lang_sel.value,
     )
     return

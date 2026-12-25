@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #     "marimo>=0.25.1",
-#     "eee-project>=1.28.0",
+#     "eee-project>=1.32.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 # ]
 # ///
@@ -303,7 +303,7 @@ def _(lang_sel,
         write_input_v, dia_v, check_btn_v, prev_btn_v, next_btn_v,
         vocab=VERB_ENTRIES,
         title={"ru": "", "en": '## Exercise 1 · The imperative mood', "el": ""}[lang_sel.value],
-        comment={"ru": "", "en": 'To type, use the **polytonic Greek keyboard** or the diacritic buttons below.<br>**How to use it:** press a diacritic button → type a vowel → the mark is applied. Press it again, or type a consonant, and the mark is removed. You can **combine several diacritics** (for example, a breathing mark + an accent before typing the letter → ἆ).', "el": ""}[lang_sel.value],
+        comment={"ru": "", "en": 'To type, use the **polytonic Greek keyboard** or the diacritic buttons below (press «Diacritics buttons» to show them).<br>**How to use it:** press a diacritic button → type a vowel → the mark is applied. Press it again, or type a consonant, and the mark is removed. You can **combine several diacritics** (for example, a breathing mark + an accent before typing the letter → ἆ).', "el": ""}[lang_sel.value],
         form_key='form',
         lang=lang_sel.value,
     )

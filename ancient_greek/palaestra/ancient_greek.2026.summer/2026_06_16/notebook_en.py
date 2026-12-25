@@ -3,7 +3,7 @@
 # dependencies = [
 #     "marimo>=0.25.1",
 #     "pandas>=2.0",
-#     "eee-project>=1.28.0",
+#     "eee-project>=1.32.0",
 #     "ancient-greek-backend-eee>=2.0.0",
 # ]
 # ///
@@ -321,7 +321,7 @@ def _(lang_sel,
         write_input_w, dia_w, check_btn_w, prev_btn_w, next_btn_w,
         vocab=VOCAB_WORDS,
         title={"ru": "", "en": '## Exercise 2 · Write the Greek word', "el": ""}[lang_sel.value],
-        comment={"ru": "", "en": 'To type, use the **polytonic Greek keyboard** or the diacritic buttons below.<br>**How to use it:** press a diacritic button → type a vowel → the mark is applied. Press it again, or type a consonant, and the mark is removed. You can **combine several diacritic marks** (for example, a breathing mark + the accent before typing the letter → ἆ).', "el": ""}[lang_sel.value],
+        comment={"ru": "", "en": 'To type, use the **polytonic Greek keyboard** or the diacritic buttons below (press «Diacritics buttons» to show them).<br>**How to use it:** press a diacritic button → type a vowel → the mark is applied. Press it again, or type a consonant, and the mark is removed. You can **combine several diacritic marks** (for example, a breathing mark + the accent before typing the letter → ἆ).', "el": ""}[lang_sel.value],
         lang=lang_sel.value,
     )
     return
