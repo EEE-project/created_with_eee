@@ -100,7 +100,7 @@ def _(lang_sel, NB_REMOTE, mo):
     """, "el": fr"""
     ## Έλεγχος της εργασίας για το σπίτι · τὸ πρῶτον προστεταγμένον
 
-    Αρχείο: [εργασία+εγκλιτικές+σημειώσεις.pdf]({NB_REMOTE}/дз+энклитики+заметки.pdf)
+    Αρχείο: [εργασία για το σπίτι+εγκλιτικές+σημειώσεις.pdf]({NB_REMOTE}/дз+энклитики+заметки.pdf)
 
     **Εργασίες 1–3** — τόνοι στα barytona, oxytona/perispomena, στην υπογραμμισμένη συλλαβή.
 
@@ -619,7 +619,7 @@ def _(lang_sel, NB_REMOTE, mo):
     - Διὰ τί οἰκεῖ ὁ Δ. ἐν τοῖς ἀγροῖς;
     - Ἆρα Ῥωμαῖός ἐστιν ὁ Δ.;
 
-    **2. Εγκλιτικές λέξεις** — αρχείο: [εγκλιτικές+λίγο αλφάβητο και εξάσκηση γραφής.pdf]({NB_REMOTE}/энклитики+немного_алфавита_и_практики_письма.pdf)
+    **2. Εγκλιτικές λέξεις** — αρχείο: [εγκλιτικές+λίγα στοιχεία αλφαβήτου και εξάσκηση γραφής.pdf]({NB_REMOTE}/энклитики+немного_алфавита_и_практики_письма.pdf)
 
     Άσκηση 8: βάλτε την εγκλιτική λέξη και, αν χρειάζεται, διορθώστε τους τόνους.
     - Α) το εγκλιτικό μόριο **τε**
@@ -641,7 +641,7 @@ def _(gu, lang_sel, NB_REMOTE, mo):
     """, "en": f"""
     {gu.ui_label('lesson_materials_label', lang_sel.value)} [homework+enclitics+notes.pdf]({NB_REMOTE}/дз+энклитики+заметки.pdf) · [κεφ\\_Ι(0,5)\\_ἀσκήματα.pdf]({NB_REMOTE}/κεφ_Ι(0,5)_ἀσκήματα.pdf) · [enclitics+a little alphabet and writing practice.pdf]({NB_REMOTE}/энклитики+немного_алфавита_и_практики_письма.pdf) · [Athenaze\\_1\\_vocabula.pdf]({NB_REMOTE}/Athenaze_1_vocabula.pdf)
     """, "el": f"""
-    {gu.ui_label('lesson_materials_label', lang_sel.value)} [εργασία+εγκλιτικές+σημειώσεις.pdf]({NB_REMOTE}/дз+энклитики+заметки.pdf) · [κεφ\\_Ι(0,5)\\_ἀσκήματα.pdf]({NB_REMOTE}/κεφ_Ι(0,5)_ἀσκήματα.pdf) · [εγκλιτικές+λίγο αλφάβητο και εξάσκηση γραφής.pdf]({NB_REMOTE}/энклитики+немного_алфавита_и_практики_письма.pdf) · [Athenaze\\_1\\_vocabula.pdf]({NB_REMOTE}/Athenaze_1_vocabula.pdf)
+    {gu.ui_label('lesson_materials_label', lang_sel.value)} [εργασία για το σπίτι+εγκλιτικές+σημειώσεις.pdf]({NB_REMOTE}/дз+энклитики+заметки.pdf) · [κεφ\\_Ι(0,5)\\_ἀσκήματα.pdf]({NB_REMOTE}/κεφ_Ι(0,5)_ἀσκήματα.pdf) · [εγκλιτικές+λίγα στοιχεία αλφαβήτου και εξάσκηση γραφής.pdf]({NB_REMOTE}/энклитики+немного_алфавита_и_практики_письма.pdf) · [Athenaze\\_1\\_vocabula.pdf]({NB_REMOTE}/Athenaze_1_vocabula.pdf)
     """}[lang_sel.value])
     return
 
