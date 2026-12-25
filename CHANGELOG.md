@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- **Palaestra glosses: οὐκέτι and λέγω are corrected.** In the lessons of 23 and 26 June, οὐκέτι now reads “no longer” (Russian «уже не», Greek «πια δεν»), as in the lessons of 16 and 19 June; “not yet” is the sense of another word, οὔπω. The English gloss of λέγω is now “to say, to speak”, not only “to speak”. Affects the Palaestra lessons of 9, 16, 19, 23 and 26 June.
 - **Palaestra input forms: the mark buttons are behind a «Diacritics buttons» switch.** With `eee-project` 1.32.0 the buttons are hidden until you press the switch, and your browser keeps the choice. The help sentence says so in English, Russian and Greek. Affects the Palaestra lessons of 9, 16, 19, 23 and 26 June and of 1, 3, 7 and 10 July.
 - **Palaestra Greek lesson texts: two grammar terms and three handout labels are corrected.** In the lessons of 26 June and 3 July «το αντηγούμενο» is now «τον όρο στον οποίο αναφέρεται». In the lesson of 26 June «συντακτική διοίκηση» is now «συντακτική εξάρτηση». In the lessons of 16 and 19 June the alphabet handout label says «λίγα στοιχεία αλφαβήτου», and the finished copy ends in «τελικό», not «τέλος». In the lesson of 16 June the homework handout label says «εργασία για το σπίτι».
 - **Palaestra Greek glosses: two more words are corrected.** The Greek word for κλῆρος is now «κλήρος γης» (a plot of land), not «κτήμα». The one for ἐλαύνω is now «διώχνω» (to drive away), not «σπρώχνω». Affects the Palaestra lessons of 16, 19, 23 and 26 June and 1 July 2026.
